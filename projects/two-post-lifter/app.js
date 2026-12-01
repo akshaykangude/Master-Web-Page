@@ -62,7 +62,7 @@ const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
 function resetView() {
-  const k = camera.aspect < 1 ? 1.9 : camera.aspect < 1.3 ? 1.35 : 1;      // narrow screens: step back
+  const k = camera.aspect < 1 ? 1.9 : camera.aspect < 1.2 ? 1.1 : 0.95;      // narrow screens: step back
   camera.position.set(2.6 * k, 2.3 * k, 4.4 * k); controls.target.set(-0.25, 0.75, 0); controls.update();
 }
 resetView();
@@ -87,20 +87,82 @@ const G = GEO, half = G.post_gap / 2, carZ = G.fork_spacing / 2 + G.fork_w / 2 +
 const mPost = mat(0x2d5d8f), mCap = mat(0x234a72), mCar = mat(0x3b4656), mPlate = mat(0x3a4350);
 const mFork = mat(0xf0b429, { metalness: 0.35, roughness: 0.4 }), mForkHit = mat(0xe05c5c, { emissive: 0x401010 });
 const wood = mat(0xa0703c, { roughness: 0.85, metalness: 0 }), woodD = mat(0x7d5630, { roughness: 0.9, metalness: 0 }), woodL = mat(0xb07d45, { roughness: 0.85, metalness: 0 });
-const lsOff = mat(0x1a2029), lsOn = mat(0xff4d4d, { emissive: 0xff2020, emissiveIntensity: 1.2 });
+const mSensor = mat(0x1c222c, { metalness: 0.5, roughness: 0.4 });
+const chrome = mat(0xd5dbe3, { metalness: 0.95, roughness: 0.18 });
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+})();
+// limit-switch sensor: dark housing + lens that glows (with a halo) when the contact is closed
+function sensor(parent, size = 1) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.05 * size, 0.032 * size, 0.05 * size), mSensor);
+  const lens = new THREE.Mesh(new THREE.SphereGeometry(0.021 * size, 16, 12), new THREE.MeshStandardMaterial({ color: 0x2a3240, roughness: 0.3 }));
+  lens.position.y = 0.028 * size;
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff3030, transparent: true, depthWrite: false, opacity: 0 }));
+  halo.scale.set(0.2 * size, 0.2 * size, 1); halo.position.y = 0.028 * size;
+  body.castShadow = true;
+  g.add(body, lens, halo); parent.add(g);
+  g.userData = { lens, halo, on: null };
+  return g;
+}
+function setSensor(sn, on, col = 0xff3b3b) {
+  const u = sn.userData; if (u.on === on) return; u.on = on;
+  u.lens.material.color.set(on ? col : 0x2a3240);
+  u.lens.material.emissive.set(on ? col : 0x000000); u.lens.material.emissiveIntensity = on ? 2 : 0;
+  u.halo.material.color.set(col); u.halo.material.opacity = on ? 0.95 : 0;
+}
+// text label sprite (redrawn only when its text changes)
+function label(w = 256, h = 64, scale = 0.42) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+  sp.scale.set(scale, scale * h / w, 1); sp.renderOrder = 20;
+  sp.userData = { c, txt: null };
+  scene.add(sp);
+  return sp;
+}
+function setLabel(sp, txt, col = '#f0b429', bg = 'rgba(8,11,17,.82)') {
+  const key = txt + col; if (sp.userData.txt === key) return; sp.userData.txt = key;
+  const { c } = sp.userData, g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = bg; g.strokeStyle = col; g.lineWidth = 3;
+  g.beginPath(); g.roundRect(3, 3, c.width - 6, c.height - 6, 10); g.fill(); g.stroke();
+  let fs = Math.round(c.height * 0.5);
+  do { g.font = `700 ${fs}px JetBrains Mono, monospace`; } while (g.measureText(txt).width > c.width - 24 && --fs > 8);   // shrink to fit
+  g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(txt, c.width / 2, c.height / 2 + 2);
+  sp.material.map.needsUpdate = true;
+}
 
-// posts, caps, base plates, LS markers
-const lsLift = { top: [], bot: [] };
+// posts, caps, base plates, lift limit switches, hydraulic cylinders
+const lsLift = { top: [], bot: [] }, cyl = [];
+const cylBottom = 80, cylBarrelTop = 520;
 for (const sg of [-1, 1]) {
   const cx = sg * (half + G.post_w / 2);
   scene.add(box(G.post_w + 200, 30, 2 * carZ + 120, mPlate, cx - G.post_w / 2 - 100, 0, -carZ - 60));
   scene.add(box(G.post_w, G.post_h - 30, G.post_w, mPost, cx - G.post_w / 2, 30, -G.post_w / 2));
   scene.add(box(G.post_w + 40, 40, G.post_w + 40, mCap, cx - G.post_w / 2 - 20, G.post_h, -G.post_w / 2 - 20));
-  const xf = sg * half;
-  const top = box(40, 40, 40, lsOff, xf - 20 + sg * -10, G.fork_min_h + G.lift_h + G.car_h - 20, G.post_w / 2 - 50);
-  const bot = box(40, 40, 40, lsOff, xf - 20 + sg * -10, G.fork_min_h - 10, G.post_w / 2 - 50);
-  scene.add(top, bot); lsLift.top.push(top); lsLift.bot.push(bot);
+  // TOP / BOTTOM limit switches on the front face of each post (outer edge)
+  const zf = (G.post_w / 2 + 2) * S, xs = (cx + sg * 80) * S;
+  const top = sensor(scene, 1.3); top.position.set(xs, (G.fork_min_h + G.lift_h + G.car_h + 30) * S, zf); top.rotation.x = Math.PI / 2;
+  const bot = sensor(scene, 1.3); bot.position.set(xs, (G.fork_min_h + 30) * S, zf); bot.rotation.x = Math.PI / 2;
+  lsLift.top.push(top); lsLift.bot.push(bot);
+  // hydraulic cylinder on the front face: barrel + chrome rod + bracket to the carriage
+  const zc = (G.post_w / 2 + 60) * S, xcy = (cx - sg * 20) * S;
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, (cylBarrelTop - cylBottom) * S, 28), mat(0x2b3038, { metalness: 0.4 }));
+  barrel.position.set(xcy, ((cylBottom + cylBarrelTop) / 2) * S, zc); barrel.castShadow = true; scene.add(barrel);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1, 20), chrome);
+  rod.castShadow = true; scene.add(rod);
+  const bracket = new THREE.Mesh(new THREE.BoxGeometry((G.post_w / 2 + G.car_d + 30) * S, 0.03, 0.09), mat(0x3b4656));
+  bracket.castShadow = true; scene.add(bracket);
+  cyl.push({ barrel, rod, bracket, xcy, zc, sg });
 }
+const topLbl = label(360, 56, 0.62), botLbl = label(360, 56, 0.62);
+topLbl.position.set(-(half - 260) * S, (G.fork_min_h + G.lift_h + G.car_h + 30) * S, (G.post_w / 2 + 40) * S);
+botLbl.position.set(-(half + G.post_w / 2 + 80) * S, (G.fork_min_h + 160) * S, (G.post_w / 2 + 40) * S);
 // carriages (move with the lift)
 const carriages = [-1, 1].map((sg) => {
   const g = new THREE.Group();
@@ -111,18 +173,18 @@ const carriages = [-1, 1].map((sg) => {
 });
 // forks: F1 post-1 FRONT, F2 post-1 REAR, F3 post-2 FRONT, F4 post-2 REAR (FRONT = near the viewer)
 const xfRoot = half - G.car_d;
-const forkMesh = [], forkLS = [];
+const forkMesh = [], forkLS = [], forkLbl = [];
 for (let i = 0; i < 4; i++) {
   const sg = i < 2 ? -1 : 1, z = (i % 2 === 0 ? 1 : -1) * G.fork_spacing / 2;
   const m = new THREE.Mesh(new THREE.BoxGeometry(1, G.fork_t * S, G.fork_w * S), mFork);
   m.castShadow = true; m.receiveShadow = true; m.userData = { sg, z };
   scene.add(m); forkMesh.push(m);
-  const lb = box(26, 26, 26, lsOff, 0, 0, 0), lf = box(26, 26, 26, lsOff, 0, 0, 0);
-  carriages[i < 2 ? 0 : 1].add(lb, lf);
-  const xc = sg * (xfRoot + G.car_d / 2);
-  lb.position.set(xc * S, (G.car_h - 60) * S, (z + 80) * S);
-  lf.position.set(xc * S, (G.car_h - 100) * S, (z + 80) * S);
+  // BACK LS: on the carriage at the fork root.  FRONT LS: rides at the fork tip.
+  const lb = sensor(carriages[i < 2 ? 0 : 1], 1.25);
+  lb.position.set(sg * (xfRoot - 45) * S, (G.fork_t + 2) * S, z * S);
+  const lf = sensor(scene, 1.25);
   forkLS.push({ lb, lf });
+  forkLbl.push(label(256, 64, 0.56));
 }
 // pallet
 const pallet = new THREE.Group();
@@ -134,15 +196,34 @@ const pallet = new THREE.Group();
   for (let k = 0; k < nb; k++) pallet.add(box(bwid, 22, PW, woodL, -PL / 2 + k * (PL - bwid) / (nb - 1), PH - 22, -PW / 2));
   scene.add(pallet);
 }
-// power pack + hoses + lamp tower
+// power pack: tank + motor + spinning fan, pressure gauge, hoses with oil flow, lamp tower
 const packX1 = -(half + G.post_w + 200), packX0 = packX1 - 540;
 scene.add(box(540, 420, 420, mat(0x30363f), packX0, 0, -210));
-const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.28, 24), mat(0x2d5d8f));
-motor.rotation.z = Math.PI / 2; motor.position.set((packX0 + 270) * S, 0.52, 0); motor.castShadow = true; scene.add(motor);
-const hoseMat = new THREE.LineBasicMaterial({ color: 0x8a5a14 });
-const hose = (pts) => scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(p[0] * S, p[1] * S, p[2] * S))), hoseMat));
-hose([[packX1, 60, 0], [-(half + G.post_w / 2), 60, 0]]);
-hose([[packX1, 40, 120], [packX1 + 100, 40, carZ + 250], [half + G.post_w / 2, 40, carZ + 250], [half + G.post_w / 2, 40, 0]]);
+const motorMat = mat(0x2d5d8f);
+const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.28, 24), motorMat);
+motor.rotation.z = Math.PI / 2; motor.position.set((packX0 + 300) * S, 0.52, 0); motor.castShadow = true; scene.add(motor);
+const fan = new THREE.Group();
+fan.position.set((packX0 + 300 - 150) * S, 0.52, 0); scene.add(fan);
+const fanCover = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.02, 24), mat(0x1c222c));
+fanCover.rotation.z = Math.PI / 2; fan.add(fanCover);
+const blades = new THREE.Group(); fan.add(blades);
+for (let k = 0; k < 4; k++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.16, 0.03), mat(0xf0b429)); bl.position.x = -0.014; bl.rotation.x = k * Math.PI / 4; blades.add(bl); }
+const pumpBlock = box(110, 90, 110, mat(0x4a525e), packX0 + 400, 420, -55); scene.add(pumpBlock);
+const packLbl = label(400, 64, 0.8); packLbl.position.set((packX0 + 270) * S, 0.98, 0.05);
+const hoseMat = mat(0x3a2a12, { emissive: 0x000000, roughness: 0.6 });
+const hoseCurves = [];
+function hose(pts) {
+  const path = new THREE.CurvePath();
+  for (let k = 0; k < pts.length - 1; k++) path.add(new THREE.LineCurve3(new THREE.Vector3(...pts[k].map((v) => v * S)), new THREE.Vector3(...pts[k + 1].map((v) => v * S))));
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(path, 64, 0.014, 8, false), hoseMat);
+  tube.castShadow = true; scene.add(tube);
+  const dots = [];
+  for (let k = 0; k < 14; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffb347 })); d.visible = false; scene.add(d); dots.push(d); }
+  hoseCurves.push({ path, dots, len: path.getLength() });
+}
+const toCyl = (sg) => [sg * (half + G.post_w / 2) - sg * 20, cylBottom, G.post_w / 2 + 60];
+hose([[packX0 + 455, 420, 0], [packX0 + 455, 60, 230], [packX1 + 40, 60, 330], toCyl(-1).map((v, k) => (k === 1 ? 60 : v)), toCyl(-1)]);
+hose([[packX0 + 455, 420, 40], [packX0 + 470, 40, 360], [toCyl(1)[0], 40, carZ + 260], [toCyl(1)[0], 40, toCyl(1)[2]], toCyl(1)]);
 scene.add(box(30, 700, 30, mat(0x555d6a), packX0 + 60, 420, 120));
 const lampMeshes = ['r', 'g', 'b'].map((k, j) => {
   const col = { r: 0xff4d4d, g: 0x2ee27e, b: 0x4da3ff }[k];
@@ -152,20 +233,68 @@ const lampMeshes = ['r', 'g', 'b'].map((k, j) => {
 });
 const lampLight = new THREE.PointLight(0xffffff, 0, 1.6); lampLight.position.set((packX0 + 75) * S, 1.25, 0.3); scene.add(lampLight);
 
+// hydraulic state (pressure / flow model of the power pack)
+const HY = { p: 0, q: 0, flowPhase: 0 };
+function hydraulics(st, dt) {
+  const loaded = st.pallet.state === 'carried';
+  const up = st.hyd.cmd === 'U' && !st.estop, dn = st.hyd.cmd === 'D' && !st.estop;
+  const atEnd = (up && L.h >= 1.03 * G.lift_h - 1) || (dn && L.h <= -0.03 * G.lift_h + 1);
+  const pT = up ? (atEnd ? 160 : 48 + (loaded ? 24 : 0)) : dn ? 9 + (loaded ? 12 : 0) : (L.h > 5 ? 30 + (loaded ? 20 : 0) : 0);
+  const qT = atEnd ? 0 : up ? 6.4 : dn ? 5.1 : 0;
+  HY.p += (pT - HY.p) * Math.min(1, dt * 6); HY.q += (qT - HY.q) * Math.min(1, dt * 8);
+  HY.up = up; HY.dn = dn; HY.relief = atEnd && up; HY.pump = up;
+  HY.speed = (up || dn) && !atEnd ? G.lift_h / L.cfg.stroke_s : 0;
+  HY.run = st.hyd.cmd !== 'S' ? (L.t - st.hyd.tStart) / 1000 : 0;
+}
+
+let lastT3 = performance.now(), fanAng = 0;
 function update3D(st) {
+  const now = performance.now(), dt = Math.min(0.1, (now - lastT3) / 1000); lastT3 = now;
+  hydraulics(st, dt * speed);
   const fy = G.fork_min_h + st.h;
   carriages.forEach((c) => { c.position.y = fy * S; });
   for (let i = 0; i < 4; i++) {
-    const m = forkMesh[i], { sg, z } = m.userData;
-    const len = G.fork_closed + Math.max(-3, st.forks[i].x);
+    const m = forkMesh[i], { sg, z } = m.userData, f = st.forks[i];
+    const len = G.fork_closed + Math.max(-3, f.x);
     m.scale.x = len * S;
     m.position.set(sg * (xfRoot - len / 2) * S, (fy + G.fork_t / 2) * S, z * S);
-    m.material = st.forks[i].clash ? mForkHit : mFork;
-    forkLS[i].lb.material = st.forks[i].limB ? lsOn : lsOff;
-    forkLS[i].lf.material = st.forks[i].limF ? lsOn : lsOff;
+    m.material = f.clash ? mForkHit : mFork;
+    const tipX = sg * (xfRoot - len + 40);
+    forkLS[i].lf.position.set(tipX * S, (fy + G.fork_t + 2) * S, z * S);
+    setSensor(forkLS[i].lb, f.limB, 0xff3b3b);
+    setSensor(forkLS[i].lf, f.limF, 0x2ee27e);
+    forkLbl[i].position.set(tipX * S, (fy + G.fork_t + 150) * S, z * S);
+    setLabel(forkLbl[i], `F${i + 1} ${f.homed ? Math.round(f.pos) + ' mm' : '?'}${f.limF ? ' ●F' : f.limB ? ' ●B' : ''}`,
+      f.clash ? '#e05c5c' : !f.homed ? '#e05c5c' : f.pwm !== 0 ? '#4da3ff' : '#f0b429');
   }
-  lsLift.top.forEach((b) => { b.material = st.limU ? lsOn : lsOff; });
-  lsLift.bot.forEach((b) => { b.material = st.limD ? lsOn : lsOff; });
+  lsLift.top.forEach((b) => setSensor(b, st.limU, 0xff3b3b));
+  lsLift.bot.forEach((b) => setSensor(b, st.limD, 0xff3b3b));
+  setLabel(topLbl, `TOP LS ${st.limU ? '● CLOSED' : '○'}`, st.limU ? '#ff6b6b' : '#6b7a90');
+  setLabel(botLbl, `BOTTOM LS ${st.limD ? '● CLOSED' : '○'}`, st.limD ? '#ff6b6b' : '#6b7a90');
+  // cylinders: rod from the barrel to the carriage top
+  const rodTop = fy + G.car_h - 15;
+  for (const c of cyl) {
+    const len = Math.max(10, rodTop - cylBarrelTop);
+    c.rod.scale.y = len * S; c.rod.position.set(c.xcy, (cylBarrelTop + len / 2) * S, c.zc);
+    c.bracket.position.set((c.xcy + c.sg * -1 * ((G.post_w / 2 + G.car_d + 30) / 2 - 20) * S), (rodTop + 15) * S, c.zc - 0.03);
+    c.barrel.material.emissive.set(HY.up ? 0x3a1c00 : 0x000000);
+  }
+  // power pack: fan spins while the pump runs, hoses glow + oil dots flow
+  fanAng += (HY.pump ? 40 : 0) * dt; blades.rotation.x = fanAng;
+  motorMat.emissive.set(HY.pump ? 0x10305a : 0x000000);
+  const pulse = 0.5 + 0.5 * Math.sin(now / 120);
+  hoseMat.emissive.set(HY.up ? 0xff7a00 : HY.dn ? 0x7a4a00 : 0x000000);
+  hoseMat.emissiveIntensity = HY.up ? 0.5 + 0.5 * pulse : HY.dn ? 0.6 : 0;
+  HY.flowPhase += (HY.up ? 1 : HY.dn ? -1 : 0) * dt * 0.6 * Math.max(0.3, Math.min(3, speed / 3));
+  for (const h of hoseCurves) h.dots.forEach((d, k) => {
+    d.visible = HY.q > 0.3;
+    if (!d.visible) return;
+    const u = (((k / h.dots.length) + HY.flowPhase) % 1 + 1) % 1;
+    d.position.copy(h.path.getPointAt(u));
+    d.material.color.set(HY.up ? 0xffb347 : 0xd08a20);
+  });
+  setLabel(packLbl, HY.pump ? (HY.relief ? 'PUMP ● RELIEF 160 bar' : `PUMP ● RUN  ${HY.p.toFixed(0)} bar`) : HY.dn ? `DOWN valve ● ${HY.p.toFixed(0)} bar` : `POWER PACK ○ ${HY.p.toFixed(0)} bar`,
+    HY.relief ? '#e05c5c' : HY.pump ? '#2ee27e' : HY.dn ? '#f5a623' : '#6b7a90');
   pallet.position.y = st.pallet.y * S;
   const on = st.lamps;
   ['r', 'g', 'b'].forEach((k, j) => { lampMeshes[j].material.emissiveIntensity = on[k] ? 1.6 : 0.02; lampMeshes[j].material.opacity = on[k] ? 1 : 0.35; });
@@ -320,9 +449,18 @@ function renderIO(st) {
 function renderStatus(st) {
   const hp = Math.round(st.h);
   const ps = st.pallet.state === 'carried' ? `<b>lifted ${Math.round(st.pallet.y)} mm</b>` : st.pallet.state === 'dropped' ? '<b class="q">DROPPED</b>' : '<span>on the floor</span>';
-  $('info').innerHTML = `<span>Lift </span><b>${hp} mm</b> <span>${st.hyd.cmd === 'U' ? '▲' : st.hyd.cmd === 'D' ? '▼' : ''}${st.limU ? ' TOP' : st.limD ? ' BOTTOM' : ''}</span><br>` +
-    `<span>Pallet </span>${ps}<br>` +
-    st.forks.map((f, i) => `<span>F${i + 1} </span><b class="${f.homed ? '' : 'q'}">${f.homed ? Math.round(f.pos) + ' mm' : '? mm'}</b> <span>${f.mode !== 'IDLE' ? f.mode : f.limF ? 'front LS' : f.limB ? 'back LS' : ''}</span>`).join('<br>');
+  const dot = (on, cls = 'on') => `<i class="d ${on ? cls : ''}"></i>`;
+  $('info').innerHTML = `<div class="hh">LIFT &amp; HYDRAULICS</div>` +
+    `<span>height </span><b>${hp} mm</b> <span>${st.hyd.cmd === 'U' ? '▲' : st.hyd.cmd === 'D' ? '▼' : '■'} ${HY.speed ? HY.speed.toFixed(0) + ' mm/s' : 'stopped'}</span><br>` +
+    `<span>valve </span>${dot(HY.up, 'ok')}<b>UP</b> ${dot(HY.dn, 'ok')}<b>DOWN</b> <span>· pump </span>${dot(HY.pump, 'ok')}<b>${HY.pump ? 'RUN' : 'off'}</b><br>` +
+    `<span>pressure </span><b class="${HY.relief ? 'q' : ''}">${HY.p.toFixed(0)} bar</b>${HY.relief ? ' <b class="q">RELIEF</b>' : ''} <span>· flow </span><b>${HY.q.toFixed(1)} L/min</b><br>` +
+    `<span>run time </span><b>${HY.run.toFixed(1)} s</b> <span>/ ${L.cfg.hydto} s timeout</span><br>` +
+    `<span>limit SW </span>${dot(st.limU)}<b>TOP</b> ${dot(st.limD)}<b>BOTTOM</b> <span>· bypass </span><b class="${st.hyd.byp ? 'q' : ''}">${st.hyd.byp ? 'ON' : 'off'}</b><br>` +
+    `<span>pallet </span>${ps}`;
+  $('forksHud').innerHTML = `<div class="hh">FORKS</div><table><tr><th></th><th>pos</th><th>PWM</th><th>mode</th><th>B</th><th>F</th><th>mm/s</th></tr>` +
+    st.forks.map((f, i) => `<tr><td style="color:#f0b429">F${i + 1}</td><td class="${f.homed ? '' : 'q'}">${f.homed ? f.pos.toFixed(0) : '?'}</td>` +
+      `<td>${f.pwm ? (f.pwm > 0 ? '+' : '') + Math.round(f.pwm / 2.55) + '%' : '0'}</td><td>${f.mode === 'IDLE' ? '–' : f.mode}</td>` +
+      `<td>${dot(f.limB)}</td><td>${dot(f.limF, 'ok')}</td><td>${L.cfg.f[i].mms.toFixed(1)}</td></tr>`).join('') + '</table>';
   $('lampR').classList.toggle('on', st.lamps.r); $('lampG').classList.toggle('on', st.lamps.g); $('lampB').classList.toggle('on', st.lamps.b);
   $('dTop').classList.toggle('on', st.limU); $('dBot').classList.toggle('on', st.limD);
   $('liftTxt').textContent = `${hp} / ${G.lift_h} mm`;

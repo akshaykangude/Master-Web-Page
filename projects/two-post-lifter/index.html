@@ -29,10 +29,15 @@ body{background:var(--bg);color:var(--text);font-family:var(--mono);overflow:hid
 #viewport canvas:active{cursor:grabbing;}
 .vp-info{position:absolute;left:12px;top:10px;font-size:11px;line-height:1.75;background:rgba(13,16,23,.88);border:1px solid var(--line);border-radius:4px;padding:8px 10px;pointer-events:none;min-width:230px;}
 .vp-info b{color:var(--text);} .vp-info span{color:var(--dim);} .vp-info .q{color:var(--red);}
+.vp-info .hh,.hud-forks .hh{font-size:9.5px;font-weight:800;letter-spacing:.14em;color:var(--blue);margin-bottom:3px;}
+.d{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a2029;border:1px solid #2a3240;margin:0 3px 0 1px;vertical-align:0;}
+.d.on{background:#ff4d4d;border-color:#ff4d4d;box-shadow:0 0 6px #ff4d4d;} .d.ok{background:#2ee27e;border-color:#2ee27e;box-shadow:0 0 6px #2ee27e;}
+.hud-forks{position:absolute;right:12px;top:52px;font-size:10.5px;background:rgba(13,16,23,.88);border:1px solid var(--line);border-radius:4px;padding:8px 10px;pointer-events:none;}
+.hud-forks table{border-collapse:collapse;} .hud-forks th{color:var(--faint);font-weight:600;text-align:right;padding:1px 5px;} .hud-forks td{color:var(--text);text-align:right;padding:1px 5px;} .hud-forks td.q{color:var(--red);}
 .lamps{position:absolute;right:12px;top:10px;display:flex;gap:8px;align-items:center;background:rgba(13,16,23,.88);border:1px solid var(--line);border-radius:4px;padding:7px 10px;font-size:10px;color:var(--dim);pointer-events:none;}
 .lamp{width:14px;height:14px;border-radius:50%;background:#1a2029;border:1px solid #2a3240;}
 .lamp.r.on{background:#ff4d4d;box-shadow:0 0 12px #ff4d4d;} .lamp.g.on{background:#2ee27e;box-shadow:0 0 12px #2ee27e;} .lamp.b.on{background:#4da3ff;box-shadow:0 0 12px #4da3ff;}
-.banner{position:absolute;left:50%;top:54px;transform:translateX(-50%);font-size:12px;font-weight:800;letter-spacing:.06em;padding:7px 14px;border-radius:4px;display:none;white-space:nowrap;pointer-events:none;}
+.banner{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);font-size:12px;font-weight:800;letter-spacing:.06em;padding:7px 14px;border-radius:4px;display:none;white-space:nowrap;pointer-events:none;}
 .banner.show{display:block;}
 .banner.err{background:rgba(224,92,92,.18);border:1px solid rgba(224,92,92,.6);color:#ff8a8a;}
 .banner.warn{background:rgba(245,166,35,.15);border:1px solid rgba(245,166,35,.55);color:var(--amber);}
@@ -98,7 +103,8 @@ table.t td input{width:62px;}
   #panel{width:100%;border-left:none;border-top:1px solid var(--line);}
   .panes{overflow:visible;}
   .vp-hint{display:none;}
-  .vp-info{font-size:10px;min-width:0;}
+  .vp-info{font-size:9.5px;min-width:0;padding:6px 8px;}
+  .hud-forks{top:auto;bottom:44px;font-size:9.5px;}
   #log{height:420px;}
 }
 </style>
@@ -115,6 +121,7 @@ table.t td input{width:62px;}
     <div class="vp-info" id="info"></div>
     <div class="lamps"><span>LAMPS</span><div class="lamp r" id="lampR"></div><div class="lamp g" id="lampG"></div><div class="lamp b" id="lampB"></div></div>
     <div class="banner" id="banner"></div>
+    <div class="hud-forks" id="forksHud"></div>
     <div class="vp-hint">Drag: orbit · Right-drag: pan · Scroll: zoom · Esc: STOP ALL</div>
     <div class="vp-controls">
       <span style="font-size:10px;color:var(--faint);">sim speed</span>
