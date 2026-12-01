@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Akshay Kangude — Robotics Engineer</title>
+  <meta name="description" content="Akshay Kangude — Robotics &amp; Motion Control Engineer (MS Robotics, Univ. of Pavia). ROS 2, Nav2, SLAM, quadruped locomotion, cobot control, AMR/AGV deployment. Live in-browser robotics simulators." />
+  <meta name="author" content="Akshay Kangude" />
+  <meta name="theme-color" content="#03070f" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Akshay Kangude — Robotics Engineer" />
+  <meta property="og:description" content="ROS 2 · Nav2 · SLAM · Quadruped locomotion · Cobot control · AMR/AGV. Portfolio with live browser-based robotics simulators." />
+  <meta property="og:url" content="https://akshaykangude.github.io/Master-Web-Page/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpolygon points='40,4 72,22 72,58 40,76 8,58 8,22' fill='%23060d18' stroke='%2300d2ff' stroke-width='3'/%3E%3Ctext x='40' y='51' text-anchor='middle' font-family='Arial' font-size='26' font-weight='700' fill='%2300d2ff'%3EAK%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -108,6 +117,97 @@
       border-color: var(--border2) !important;
       background: rgba(0,210,255,0.07) !important;
       box-shadow: 0 0 14px var(--glow-c);
+    }
+
+    /* ─── MOBILE NAV TOGGLE (added) ─── */
+    .nav-toggle {
+      display: none; background: rgba(0,210,255,0.06); border: 1px solid var(--border2);
+      color: var(--cyan); border-radius: 6px; width: 42px; height: 38px; cursor: pointer;
+      align-items: center; justify-content: center;
+    }
+    .nav-links a, .logo-text strong, .logo-text span { white-space: nowrap; }
+    @media (max-width: 1480px) {
+      .nav-links a { padding: 8px 9px; font-size: 0.72rem; }
+      .nav-cta { padding: 8px 12px !important; }
+    }
+    @media (max-width: 1180px) {
+      .nav-toggle { display: inline-flex; }
+      .nav-links {
+        display: none !important; position: absolute; top: 68px; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 2px; padding: 12px 16px 18px;
+        background: #03070f; border-bottom: 1px solid var(--border2);
+        box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+      }
+      .nav-links.open { display: flex !important; }
+      .nav-links a { padding: 12px 14px; }
+    }
+
+    @media (min-width: 1181px) { #projects .projects-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    /* ─── PROJECT STATUS BADGE (added) ─── */
+    .proj-status {
+      position: absolute; bottom: 10px; right: 10px; z-index: 2;
+      font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em;
+      padding: 4px 8px; border-radius: 3px;
+      color: var(--lime); background: rgba(57,255,126,0.08); border: 1px solid rgba(57,255,126,0.3);
+    }
+    .proj-status.amber { color: var(--amber); background: rgba(255,183,0,0.08); border-color: rgba(255,183,0,0.3); }
+
+    /* ─── ANIMATIONS (added) ─── */
+    .thumb-canvas * { transform-box: view-box; }
+    .a-dash   { animation: aDash 1.6s linear infinite; }
+    @keyframes aDash { to { stroke-dashoffset: -24; } }
+    .a-sweep  { transform-origin: 160px 120px; animation: aSpin 3s linear infinite; }
+    @keyframes aSpin { to { transform: rotate(360deg); } }
+    .a-pulse  { transform-box: fill-box; transform-origin: center; animation: aPulse 1.8s ease-in-out infinite; }
+    @keyframes aPulse { 50% { transform: scale(1.5); opacity: .55; } }
+    .a-gaitA  { animation: aGait 1.2s steps(1) infinite; }
+    .a-gaitB  { animation: aGait 1.2s steps(1) infinite -0.6s; }
+    @keyframes aGait { 0% { opacity: .95; } 50% { opacity: .15; } }
+    .a-shoulder { transform-origin: 85px 112px; animation: aShoulder 6s ease-in-out infinite; }
+    .a-elbow    { transform-origin: 150px 62px; animation: aElbow 6s ease-in-out infinite; }
+    @keyframes aShoulder { 0%,100% { transform: rotate(0); } 35% { transform: rotate(-14deg); } 70% { transform: rotate(8deg); } }
+    @keyframes aElbow    { 0%,100% { transform: rotate(0); } 35% { transform: rotate(22deg); } 70% { transform: rotate(-12deg); } }
+    .a-blinktext { animation: aBlinkT 1.4s steps(1) infinite; }
+    @keyframes aBlinkT { 50% { opacity: .2; } }
+    .a-forks { animation: aForks 4s ease-in-out infinite; }
+    @keyframes aForks { 0%,15%,100% { transform: translateY(0); } 45%,70% { transform: translateY(-40px); } }
+    .a-scan  { transform-origin: 170px 72px; animation: aScan 2.4s ease-in-out infinite; }
+    @keyframes aScan { 0%,100% { opacity: .5; transform: rotate(-8deg); } 50% { opacity: 1; transform: rotate(8deg); } }
+    .a-steer { animation: aSteer 4s ease-in-out infinite; }
+    @keyframes aSteer { 0%,100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
+    .a-ring  { transform-origin: 150px 80px; animation: aSpin 6s linear infinite; }
+    .a-draw  { stroke-dasharray: 360; stroke-dashoffset: 360; animation: aDraw 4s ease-out infinite; }
+    @keyframes aDraw { 70%,100% { stroke-dashoffset: 0; } }
+    .a-legA  { animation: aLeg .7s ease-in-out infinite alternate; }
+    .a-legB  { animation: aLeg .7s ease-in-out infinite alternate-reverse; }
+    @keyframes aLeg { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+    .a-forkL { animation: aForkL 5s ease-in-out infinite; }
+    .a-forkR { animation: aForkR 5s ease-in-out infinite; }
+    @keyframes aForkL { 0%,10%,90%,100% { transform: translateX(-30px); } 30%,75% { transform: translateX(0); } }
+    @keyframes aForkR { 0%,10%,90%,100% { transform: translateX(30px); }  30%,75% { transform: translateX(0); } }
+    .a-lift  { animation: aLift 5s ease-in-out infinite; }
+    @keyframes aLift { 0%,35%,80%,100% { transform: translateY(0); } 50%,65% { transform: translateY(-38px); } }
+    .a-lampR, .a-lampY, .a-lampG { animation: aLamp 5s steps(1) infinite; }
+    .a-lampR { animation-name: aLampR; } .a-lampY { animation-name: aLampY; } .a-lampG { animation-name: aLampG; }
+    @keyframes aLampR { 0% { opacity: .9; } 30% { opacity: .15; } 90% { opacity: .9; } }
+    @keyframes aLampY { 0% { opacity: .15; } 30% { opacity: .95; } 80% { opacity: .15; } }
+    @keyframes aLampG { 0% { opacity: .15; } 50% { opacity: .95; } 65% { opacity: .15; } }
+    .a-gaze  { animation: aGaze 5s ease-in-out infinite; }
+    @keyframes aGaze { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-16px,-4px); } 55% { transform: translate(10px,6px); } 75% { transform: translate(-4px,4px); } }
+    .a-blink { transform-origin: 160px 94px; animation: aBlink 4.5s ease-in-out infinite; }
+    @keyframes aBlink { 0%,90%,100% { transform: scaleY(1); } 94% { transform: scaleY(0.08); } }
+
+    /* scroll reveal — only active when JS adds .reveal-on */
+    .reveal-on .proj-card, .reveal-on .spec-cell, .reveal-on .tl-card {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .6s ease, transform .6s ease, border-color .3s, box-shadow .3s;
+    }
+    .reveal-on .is-visible { opacity: 1 !important; transform: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .thumb-canvas *, .thumb-canvas { animation: none !important; }
+      .reveal-on .proj-card, .reveal-on .spec-cell, .reveal-on .tl-card { opacity: 1; transform: none; transition: none; }
     }
 
     /* ─── LAYOUT ─── */
@@ -716,6 +816,7 @@
     <div class="nav-links">
       <a href="#expertise">Expertise</a>
       <a href="#projects">Projects</a>
+      <a href="#builds">Builds</a>
       <a href="#academic">Academic</a>
       <a href="#experience">Experience</a>
       <a href="#tech">Tech Stack</a>
@@ -724,6 +825,9 @@
       <a href="#contact">Contact</a>
       <a href="./documents/resume.pdf" target="_blank" class="nav-cta">Resume ↗</a>
     </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
   </div>
 </nav>
 
@@ -876,7 +980,7 @@
   <div class="wrap">
     <div class="sec-label">Live Demos</div>
     <h2 class="sec-title">Active Simulations</h2>
-    <p class="sec-sub">Three browser-native robotics simulators running in real time — built to demonstrate and explain the theory behind path planning, SLAM navigation, and robot kinematics.</p>
+    <p class="sec-sub">Four browser-native robotics simulators running in real time — path planning, SLAM navigation, robot kinematics, and a full digital twin of the FERRO cobot with IK, collision guarding and a simulated CANopen bus.</p>
 
     <div class="projects-grid">
 
@@ -894,7 +998,7 @@
             <rect x="80" y="40" width="20" height="80" fill="rgba(0,210,255,0.15)" rx="2"/>
             <rect x="160" y="60" width="20" height="80" fill="rgba(0,210,255,0.15)" rx="2"/>
             <rect x="220" y="20" width="20" height="60" fill="rgba(0,210,255,0.15)" rx="2"/>
-            <polyline points="20,160 40,140 60,120 100,100 120,80 140,60 180,40 200,40 220,40 260,40 280,40 280,80 280,120 280,140" fill="none" stroke="#39ff7e" stroke-width="2" stroke-dasharray="4,2" opacity="0.9"/>
+            <polyline points="20,160 40,140 60,120 100,100 120,80 140,60 180,40 200,40 220,40 260,40 280,40 280,80 280,120 280,140" fill="none" stroke="#39ff7e" stroke-width="2" stroke-dasharray="4,2" opacity="0.9" class="a-dash"/>
             <circle cx="40" cy="140" r="3" fill="rgba(0,210,255,0.4)"/>
             <circle cx="60" cy="120" r="3" fill="rgba(0,210,255,0.4)"/>
             <circle cx="100" cy="100" r="3" fill="rgba(0,210,255,0.4)"/>
@@ -919,7 +1023,7 @@
           </div>
           <div class="proj-links">
             <a class="proj-link demo" href="./projects/path-planning/index.html" target="_blank">▶ Run Demo</a>
-            <a class="proj-link src" href="https://github.com/akshaykangude" target="_blank">GitHub</a>
+            <a class="proj-link src" href="https://github.com/akshaykangude/Path-Planning-Algorithms" target="_blank">GitHub</a>
           </div>
         </div>
       </article>
@@ -948,6 +1052,7 @@
             <circle cx="160" cy="120" r="14" fill="rgba(0,210,255,0.08)" stroke="#00d2ff" stroke-width="1.5"/>
             <circle cx="160" cy="120" r="5" fill="#00d2ff" opacity="0.9"/>
             <line x1="160" y1="120" x2="160" y2="100" stroke="#39ff7e" stroke-width="1.5"/>
+            <line class="a-sweep" x1="160" y1="120" x2="160" y2="40" stroke="rgba(57,255,126,0.55)" stroke-width="1.2"/>
             <polyline points="100,150 120,140 140,130 160,120" fill="none" stroke="rgba(57,255,126,0.35)" stroke-width="1.5" stroke-dasharray="3,2"/>
             <text x="10" y="16" fill="rgba(0,210,255,0.5)" font-family="monospace" font-size="9">LIDAR SLAM · BUG2 · OCCUPANCY GRID</text>
           </svg>
@@ -964,7 +1069,7 @@
           </div>
           <div class="proj-links">
             <a class="proj-link demo" href="./projects/lidar-slam/index.html" target="_blank">▶ Run Demo</a>
-            <a class="proj-link src" href="https://github.com/akshaykangude" target="_blank">GitHub</a>
+            <a class="proj-link src" href="https://github.com/akshaykangude/LiDAR-SLAM-Simulator" target="_blank">GitHub</a>
           </div>
         </div>
       </article>
@@ -989,8 +1094,8 @@
             <circle cx="160" cy="55" r="4" fill="none" stroke="#00d2ff" stroke-width="1.5"/>
             <line x1="195" y1="40" x2="205" y2="32" stroke="#39ff7e" stroke-width="2"/>
             <line x1="195" y1="40" x2="205" y2="48" stroke="#39ff7e" stroke-width="2"/>
-            <circle cx="195" cy="40" r="5" fill="rgba(57,255,126,0.3)" stroke="#39ff7e" stroke-width="1.5"/>
-            <path d="M 195 40 Q 240 20 260 60 Q 270 90 250 110" fill="none" stroke="rgba(57,255,126,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
+            <circle class="a-pulse" cx="195" cy="40" r="5" fill="rgba(57,255,126,0.3)" stroke="#39ff7e" stroke-width="1.5"/>
+            <path class="a-dash" d="M 195 40 Q 240 20 260 60 Q 270 90 250 110" fill="none" stroke="rgba(57,255,126,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
             <text x="220" y="16" fill="rgba(0,210,255,0.5)" font-family="monospace" font-size="9">FK / IK · DH PARAMS</text>
             <text x="165" y="158" fill="rgba(0,210,255,0.4)" font-family="monospace" font-size="7">J1</text>
             <text x="135" y="118" fill="rgba(0,210,255,0.4)" font-family="monospace" font-size="7">J2</text>
@@ -1010,7 +1115,234 @@
           </div>
           <div class="proj-links">
             <a class="proj-link demo" href="./projects/robot-arm/index.html" target="_blank">▶ Run Demo</a>
-            <a class="proj-link src" href="https://github.com/akshaykangude" target="_blank">GitHub</a>
+            <a class="proj-link src" href="https://github.com/akshaykangude/Robot_Arm_Simulator" target="_blank">GitHub</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- FERRO COBOT -->
+      <article class="proj-card">
+        <div class="proj-thumb">
+          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0c1627"/>
+            <rect x="60" y="150" width="50" height="14" rx="2" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/>
+            <rect x="72" y="118" width="26" height="32" rx="4" fill="rgba(0,210,255,0.1)" stroke="#00d2ff" stroke-width="1.5"/>
+            <circle cx="85" cy="112" r="10" fill="rgba(0,210,255,0.15)" stroke="#00d2ff" stroke-width="1.5"/>
+            <g class="a-shoulder">
+            <line x1="85" y1="112" x2="150" y2="62" stroke="#00d2ff" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="150" cy="62" r="9" fill="rgba(0,210,255,0.15)" stroke="#00d2ff" stroke-width="1.5"/>
+            <g class="a-elbow">
+            <line x1="150" y1="62" x2="210" y2="96" stroke="#00d2ff" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="210" cy="96" r="7" fill="rgba(0,210,255,0.15)" stroke="#00d2ff" stroke-width="1.5"/>
+            <line x1="210" y1="96" x2="210" y2="118" stroke="#39ff7e" stroke-width="4" stroke-linecap="round"/>
+            <circle class="a-pulse" cx="210" cy="124" r="6" fill="rgba(57,255,126,0.25)" stroke="#39ff7e" stroke-width="1.5"/>
+            </g></g>
+            <rect x="236" y="40" width="72" height="62" rx="3" fill="rgba(255,183,0,0.05)" stroke="rgba(255,183,0,0.3)" stroke-width="1"/>
+            <text x="242" y="54" fill="rgba(255,183,0,0.8)" font-family="monospace" font-size="7">CiA-402</text>
+            <text x="242" y="66" fill="rgba(214,238,255,0.6)" font-family="monospace" font-size="6">0x601 SDO</text>
+            <text x="242" y="76" fill="rgba(214,238,255,0.6)" font-family="monospace" font-size="6">0x701 BOOT</text>
+            <text x="242" y="86" fill="rgba(214,238,255,0.6)" font-family="monospace" font-size="6">6040 CTRLW</text>
+            <text class="a-blinktext" x="242" y="96" fill="rgba(57,255,126,0.7)" font-family="monospace" font-size="6">J1-J6 OK</text>
+            <text x="10" y="16" fill="rgba(0,210,255,0.5)" font-family="monospace" font-size="9">6-DOF COBOT · CANOPEN · IK · THREE.JS</text>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-id">PRJ-004 / Cobot · CANopen</div>
+          <h3 class="proj-title">FERRO — 6-DOF Cobot</h3>
+          <p class="proj-desc">Full ROS 2 Jazzy stack for a 1.44 m harmonic-drive cobot — CiA-402 CANopen driver over two CAN buses, MoveIt 2 with self-collision and singularity guarding, Python SDK and REST API. The live demo is a browser twin with the same kinematics, IK, Move J / Move L, motion guard and drive state machine.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">ROS 2 Jazzy</span>
+            <span class="proj-chip">MoveIt 2</span>
+            <span class="proj-chip">CANopen / CiA-402</span>
+            <span class="proj-chip">Three.js Twin</span>
+          </div>
+          <div class="proj-links">
+            <a class="proj-link demo" href="./projects/ferro-cobot/index.html" target="_blank">▶ Run Demo</a>
+            <a class="proj-link src" href="https://github.com/akshaykangude/ferro-cr12e-ros2" target="_blank">GitHub</a>
+          </div>
+        </div>
+      </article>
+
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── CURRENT BUILDS (added Dec 2026) ─── -->
+<section id="builds">
+  <div class="wrap">
+    <div class="sec-label">2026 · Hardware + ROS 2</div>
+    <h2 class="sec-title">Current Builds</h2>
+    <p class="sec-sub">Real robots on the bench right now — ROS 2 mobile platforms, RL locomotion, and embedded machine control.</p>
+
+    <div class="projects-grid">
+
+      <!-- TRICYCLE FORKLIFT -->
+      <article class="proj-card">
+        <div class="proj-thumb">
+          <span class="proj-status">● ROS 2</span>
+          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0c1627"/>
+            <rect x="90" y="80" width="110" height="50" rx="6" fill="rgba(255,183,0,0.08)" stroke="#ffb700" stroke-width="1.5"/>
+            <rect x="96" y="40" width="10" height="90" fill="rgba(255,183,0,0.2)" stroke="#ffb700" stroke-width="1"/>
+            <g class="a-forks">
+            <line x1="96" y1="122" x2="56" y2="122" stroke="#ffb700" stroke-width="4" stroke-linecap="round"/>
+            <line x1="96" y1="112" x2="56" y2="112" stroke="rgba(255,183,0,0.5)" stroke-width="2" stroke-dasharray="3,2"/>
+            </g>
+            <circle cx="120" cy="138" r="10" fill="rgba(0,210,255,0.1)" stroke="#00d2ff" stroke-width="1.5"/>
+            <circle cx="182" cy="138" r="12" fill="rgba(0,210,255,0.1)" stroke="#00d2ff" stroke-width="2"/>
+            <line x1="182" y1="138" x2="194" y2="130" stroke="#39ff7e" stroke-width="2"/>
+            <circle cx="170" cy="72" r="6" fill="rgba(0,210,255,0.3)" stroke="#00d2ff" stroke-width="1"/>
+            <path class="a-scan" d="M170 72 L250 40 A90 90 0 0 1 270 110 Z" fill="rgba(0,210,255,0.06)" stroke="rgba(0,210,255,0.25)" stroke-width="0.8"/>
+            <text x="230" y="150" fill="rgba(57,255,126,0.7)" font-family="monospace" font-size="7">SIM ⇄ REAL</text>
+            <text x="10" y="16" fill="rgba(255,183,0,0.6)" font-family="monospace" font-size="9">TRICYCLE FORKLIFT · SLAM · KINCO</text>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-id">BLD-001 / Autonomous Forklift</div>
+          <h3 class="proj-title">Tricycle Forklift — ROS 2</h3>
+          <p class="proj-desc">ROS 2 package for a tricycle-drive Kinco forklift with a single launch that switches between Gazebo simulation and the real truck. LiDAR SLAM over UDP, Kinco serial motor drivers, keyboard teleop and full RViz visualisation.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">ROS 2 Humble</span>
+            <span class="proj-chip">Tricycle Kinematics</span>
+            <span class="proj-chip">SLAM</span>
+            <span class="proj-chip">Gazebo · xacro</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ACKERMANN PI 5 -->
+      <article class="proj-card">
+        <div class="proj-thumb">
+          <span class="proj-status amber">◐ IN PROGRESS</span>
+          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0c1627"/>
+            <rect x="110" y="40" width="80" height="110" rx="10" fill="rgba(0,210,255,0.06)" stroke="#00d2ff" stroke-width="1.5"/>
+            <g class="a-steer" style="transform-origin:102px 61px"><rect x="96" y="48" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/></g>
+            <g class="a-steer" style="transform-origin:198px 61px"><rect x="192" y="48" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/></g>
+            <rect x="96" y="114" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/>
+            <rect x="192" y="114" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/>
+            <circle cx="150" cy="80" r="9" fill="rgba(57,255,126,0.15)" stroke="#39ff7e" stroke-width="1.5"/>
+            <circle class="a-ring" cx="150" cy="80" r="40" fill="none" stroke="rgba(57,255,126,0.15)" stroke-width="0.8" stroke-dasharray="2,3"/>
+            <rect x="128" y="104" width="44" height="26" rx="2" fill="rgba(255,183,0,0.08)" stroke="rgba(255,183,0,0.4)" stroke-width="1"/>
+            <text x="135" y="120" fill="rgba(255,183,0,0.8)" font-family="monospace" font-size="7">PI 5</text>
+            <path class="a-dash" d="M150 40 Q190 0 250 30" fill="none" stroke="rgba(57,255,126,0.35)" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="10" y="16" fill="rgba(0,210,255,0.5)" font-family="monospace" font-size="9">ACKERMANN · RPLIDAR C1 · SLAM TOOLBOX</text>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-id">BLD-002 / Mobile Robot</div>
+          <h3 class="proj-title">Ackermann Robot — Pi 5</h3>
+          <p class="proj-desc">Car-like mobile robot on a metal Ackermann chassis — encoder drive motors, servo steering, RPLidar C1, IMU and Pi camera on a Raspberry Pi 5. URDF for Gazebo + RViz, SLAM Toolbox mapping, and a Python GUI streaming live sensor, camera and map data. Target: Nav2 on-board.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">Raspberry Pi 5</span>
+            <span class="proj-chip">SLAM Toolbox</span>
+            <span class="proj-chip">Nav2</span>
+            <span class="proj-chip">I²C Motor Driver</span>
+          </div>
+          <div class="proj-links">
+            <a class="proj-link src" href="https://github.com/akshaykangude/Ackermann_Bot" target="_blank">GitHub</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- ISAAC LAB RL -->
+      <article class="proj-card">
+        <div class="proj-thumb">
+          <span class="proj-status amber">◐ IN PROGRESS</span>
+          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0c1627"/>
+            <polyline class="a-draw" points="20,150 50,140 80,120 110,112 140,90 170,84 200,66 230,60 260,50 300,46" fill="none" stroke="#39ff7e" stroke-width="2"/>
+            <polyline points="20,150 50,146 80,132 110,128 140,108 170,104 200,90 230,82 260,76 300,72" fill="none" stroke="rgba(57,255,126,0.3)" stroke-width="1" stroke-dasharray="3,2"/>
+            <line x1="20" y1="155" x2="300" y2="155" stroke="rgba(0,210,255,0.2)" stroke-width="1"/>
+            <text x="250" y="150" fill="rgba(57,255,126,0.6)" font-family="monospace" font-size="7">REWARD ↑</text>
+            <rect x="40" y="40" width="54" height="22" rx="5" fill="rgba(0,210,255,0.1)" stroke="#00d2ff" stroke-width="1.2"/>
+            <g class="a-legA" style="transform-origin:46px 62px"><line x1="46" y1="62" x2="40" y2="78" stroke="#00d2ff" stroke-width="2"/><line x1="40" y1="78" x2="46" y2="92" stroke="#39ff7e" stroke-width="1.5"/></g>
+            <g class="a-legB" style="transform-origin:88px 62px"><line x1="88" y1="62" x2="94" y2="78" stroke="#00d2ff" stroke-width="2"/><line x1="94" y1="78" x2="88" y2="92" stroke="#39ff7e" stroke-width="1.5"/></g>
+            <text x="110" y="56" fill="rgba(255,183,0,0.7)" font-family="monospace" font-size="7">policy.onnx → /cmd_vel</text>
+            <text x="10" y="16" fill="rgba(0,210,255,0.5)" font-family="monospace" font-size="9">ISAAC LAB · PPO · SIM-TO-ROS 2</text>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-id">BLD-003 / Learned Locomotion</div>
+          <h3 class="proj-title">RL Quadruped — Isaac Lab</h3>
+          <p class="proj-desc">Training a quadruped walking policy with PPO in Isaac Lab, exporting it to ONNX and deploying it in Isaac Sim behind a ROS 2 bridge — so a learned gait sits under /cmd_vel and the platform can be handed straight to Nav2.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">Isaac Sim / Lab</span>
+            <span class="proj-chip">PPO · rsl_rl</span>
+            <span class="proj-chip">ONNX</span>
+            <span class="proj-chip">ROS 2 Bridge</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- TWO-POST LIFTER -->
+      <article class="proj-card">
+        <div class="proj-thumb">
+          <span class="proj-status">● LIVE HW</span>
+          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0c1627"/>
+            <rect x="70" y="30" width="14" height="130" fill="rgba(255,183,0,0.12)" stroke="#ffb700" stroke-width="1.5"/>
+            <rect x="236" y="30" width="14" height="130" fill="rgba(255,183,0,0.12)" stroke="#ffb700" stroke-width="1.5"/>
+            <g class="a-lift">
+            <line class="a-forkL" x1="84" y1="96" x2="128" y2="96" stroke="#00d2ff" stroke-width="4" stroke-linecap="round"/>
+            <line class="a-forkR" x1="236" y1="96" x2="192" y2="96" stroke="#00d2ff" stroke-width="4" stroke-linecap="round"/>
+            <rect x="120" y="98" width="80" height="14" rx="1" fill="rgba(0,210,255,0.08)" stroke="rgba(0,210,255,0.4)" stroke-width="1"/>
+            <text x="138" y="108" fill="rgba(0,210,255,0.6)" font-family="monospace" font-size="7">PALLET</text>
+            </g>
+            <line x1="160" y1="70" x2="160" y2="50" stroke="#39ff7e" stroke-width="1.5"/><polygon points="155,52 165,52 160,44" fill="#39ff7e"/>
+            <circle class="a-lampR" cx="40" cy="50" r="5" fill="#ff4060" opacity="0.8"/><circle class="a-lampY" cx="40" cy="64" r="5" fill="#ffb700" opacity="0.5"/><circle class="a-lampG" cx="40" cy="78" r="5" fill="#39ff7e" opacity="0.9"/>
+            <text x="262" y="58" fill="rgba(0,210,255,0.6)" font-family="monospace" font-size="7">WiFi</text>
+            <path d="M262 66 q12 -10 24 0 M266 72 q8 -6 16 0" fill="none" stroke="rgba(0,210,255,0.5)" stroke-width="1"/>
+            <text x="10" y="16" fill="rgba(255,183,0,0.6)" font-family="monospace" font-size="9">HYDRAULIC LIFT · ESP32 + MEGA · PYTHON</text>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-id">BLD-004 / Machine Control</div>
+          <h3 class="proj-title">Two-Post Hydraulic Lifter</h3>
+          <p class="proj-desc">Control system for a hydraulic two-post pallet lifter with four motorised forks that close in from both sides. ESP32 Wi-Fi gateway talking to an Arduino Mega for relay hydraulics, motor drivers, limit-switch interlocks and status lamps — operated from a Python desktop app.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">ESP32</span>
+            <span class="proj-chip">Arduino Mega</span>
+            <span class="proj-chip">Interlocks</span>
+            <span class="proj-chip">Python App</span>
+          </div>
+          <div class="proj-links">
+            <a class="proj-link src" href="https://github.com/akshaykangude/two-post-lifter" target="_blank">GitHub</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- EYEMECH -->
+      <article class="proj-card">
+        <div class="proj-thumb">
+          <span class="proj-status amber">◐ IN PROGRESS</span>
+          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0c1627"/>
+            <g class="a-blink">
+            <ellipse cx="120" cy="94" rx="40" ry="30" fill="rgba(214,238,255,0.06)" stroke="#00d2ff" stroke-width="1.5"/>
+            <ellipse cx="200" cy="94" rx="40" ry="30" fill="rgba(214,238,255,0.06)" stroke="#00d2ff" stroke-width="1.5"/>
+            <g class="a-gaze">
+            <circle cx="128" cy="94" r="13" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1.5"/><circle cx="128" cy="94" r="5" fill="#00d2ff"/>
+            <circle cx="208" cy="94" r="13" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1.5"/><circle cx="208" cy="94" r="5" fill="#00d2ff"/>
+            </g>
+            </g>
+            <path d="M80 82 Q120 50 160 82" fill="none" stroke="#39ff7e" stroke-width="2"/>
+            <path d="M160 82 Q200 50 240 82" fill="none" stroke="#39ff7e" stroke-width="2"/>
+            <rect x="110" y="140" width="100" height="22" rx="2" fill="rgba(255,183,0,0.06)" stroke="rgba(255,183,0,0.35)" stroke-width="1"/>
+            <text x="124" y="155" fill="rgba(255,183,0,0.8)" font-family="monospace" font-size="7">PCA9685 · 6× SERVO</text>
+            <text x="10" y="16" fill="rgba(0,210,255,0.5)" font-family="monospace" font-size="9">ANIMATRONIC EYES · 3D PRINT · WIFI</text>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-id">BLD-005 / Animatronics</div>
+          <h3 class="proj-title">Animatronic Eye Mechanism</h3>
+          <p class="proj-desc">3D-printed build of an open-source animatronic eye mechanism (EyeMech ε3.2) — six MG90S servos on a PCA9685 driver for gaze, lids and blink, with Wi-Fi control and a Python simulator to preview expressions before they hit the hardware.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">PCA9685</span>
+            <span class="proj-chip">Servo Control</span>
+            <span class="proj-chip">3D Printing</span>
+            <span class="proj-chip">Python Sim</span>
           </div>
         </div>
       </article>
@@ -1051,10 +1383,10 @@
             <line x1="218" y1="48" x2="234" y2="24" stroke="#39ff7e" stroke-width="2" stroke-linecap="round"/>
             <circle cx="218" cy="48" r="4" fill="none" stroke="#00d2ff" stroke-width="1.5"/>
             <!-- foot contacts -->
-            <circle cx="82"  cy="165" r="4" fill="#39ff7e" opacity="0.8"/>
-            <circle cx="234" cy="165" r="4" fill="#39ff7e" opacity="0.8"/>
-            <circle cx="82"  cy="24"  r="4" fill="rgba(57,255,126,0.4)"/>
-            <circle cx="234" cy="24"  r="4" fill="rgba(57,255,126,0.4)"/>
+            <circle class="a-gaitA" cx="82"  cy="165" r="4" fill="#39ff7e" opacity="0.8"/>
+            <circle class="a-gaitB" cx="234" cy="165" r="4" fill="#39ff7e" opacity="0.8"/>
+            <circle class="a-gaitB" cx="82"  cy="24"  r="4" fill="rgba(57,255,126,0.4)"/>
+            <circle class="a-gaitA" cx="234" cy="24"  r="4" fill="rgba(57,255,126,0.4)"/>
             <!-- IMU indicator -->
             <circle cx="160" cy="95" r="6" fill="rgba(255,183,0,0.3)" stroke="#ffb700" stroke-width="1.5"/>
             <text x="168" y="99" fill="rgba(255,183,0,0.7)" font-family="monospace" font-size="7">IMU</text>
@@ -1346,6 +1678,72 @@
         </div>
       </article>
 
+      <!-- FANUC ROBODRILL DASHBOARD (added) -->
+      <article class="proj-card">
+        <div class="proj-thumb">
+          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0c1627"/>
+            <rect x="20" y="28" width="130" height="130" rx="6" fill="rgba(255,183,0,0.05)" stroke="rgba(255,183,0,0.35)" stroke-width="1.5"/>
+            <rect x="34" y="42" width="102" height="60" rx="3" fill="rgba(0,210,255,0.06)" stroke="rgba(0,210,255,0.3)" stroke-width="1"/>
+            <line x1="85" y1="48" x2="85" y2="80" stroke="#00d2ff" stroke-width="3"/>
+            <polygon points="80,80 90,80 85,90" fill="#39ff7e"/>
+            <text x="38" y="124" fill="rgba(255,183,0,0.8)" font-family="monospace" font-size="7">ROBODRILL</text>
+            <text x="38" y="138" fill="rgba(214,238,255,0.5)" font-family="monospace" font-size="6">FOCAS2 · PMC</text>
+            <line x1="150" y1="92" x2="176" y2="92" stroke="rgba(0,210,255,0.4)" stroke-width="1" stroke-dasharray="3,2"/>
+            <rect x="176" y="40" width="126" height="104" rx="4" fill="rgba(0,210,255,0.04)" stroke="rgba(0,210,255,0.25)" stroke-width="1"/>
+            <text x="184" y="56" fill="rgba(0,210,255,0.7)" font-family="monospace" font-size="7">SPINDLE 8000 rpm</text>
+            <text x="184" y="70" fill="rgba(214,238,255,0.6)" font-family="monospace" font-size="7">X  124.500</text>
+            <text x="184" y="82" fill="rgba(214,238,255,0.6)" font-family="monospace" font-size="7">Y  -42.250</text>
+            <text x="184" y="94" fill="rgba(214,238,255,0.6)" font-family="monospace" font-size="7">Z  -10.000</text>
+            <text x="184" y="110" fill="#39ff7e" font-family="monospace" font-size="7">● AUTO · CYCLE</text>
+            <text x="184" y="124" fill="rgba(255,183,0,0.7)" font-family="monospace" font-size="7">R0100.2 ↔ S7 I/O</text>
+            <text x="10" y="16" fill="rgba(255,183,0,0.6)" font-family="monospace" font-size="9">FANUC CNC · FOCAS2 · SIEMENS HANDSHAKE</text>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-id">ACD-007 / CNC · IIoT</div>
+          <h3 class="proj-title">Fanuc Robodrill Dashboard</h3>
+          <p class="proj-desc">Live monitoring dashboard for a Fanuc Robodrill CNC over FOCAS2 — axis positions, spindle and program state, PMC address mapping — plus discrete I/O handshaking between the Fanuc controller and a Siemens PLC cell.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">FOCAS2</span>
+            <span class="proj-chip">PMC Mapping</span>
+            <span class="proj-chip">Python</span>
+            <span class="proj-chip">Fanuc ↔ Siemens</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- FACE RECOGNITION (added) -->
+      <article class="proj-card">
+        <div class="proj-thumb">
+          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0c1627"/>
+            <rect x="40" y="36" width="80" height="100" rx="4" fill="none" stroke="#39ff7e" stroke-width="1.5"/>
+            <path d="M40 50 V36 H54 M106 36 H120 V50 M120 122 V136 H106 M54 136 H40 V122" fill="none" stroke="#39ff7e" stroke-width="3"/>
+            <ellipse cx="80" cy="82" rx="22" ry="28" fill="rgba(0,210,255,0.06)" stroke="rgba(0,210,255,0.5)" stroke-width="1"/>
+            <circle cx="72" cy="76" r="2" fill="#00d2ff"/><circle cx="88" cy="76" r="2" fill="#00d2ff"/><circle cx="80" cy="86" r="2" fill="#00d2ff"/><circle cx="73" cy="96" r="2" fill="#00d2ff"/><circle cx="87" cy="96" r="2" fill="#00d2ff"/>
+            <text x="44" y="150" fill="rgba(57,255,126,0.8)" font-family="monospace" font-size="7">MATCH 0.94</text>
+            <g fill="rgba(0,210,255,0.12)" stroke="rgba(0,210,255,0.3)" stroke-width="0.8">
+              <rect x="150" y="36" width="34" height="34" rx="2"/><rect x="190" y="36" width="34" height="34" rx="2"/><rect x="230" y="36" width="34" height="34" rx="2"/><rect x="270" y="36" width="34" height="34" rx="2"/>
+              <rect x="150" y="76" width="34" height="34" rx="2"/><rect x="190" y="76" width="34" height="34" rx="2" stroke="#39ff7e"/><rect x="230" y="76" width="34" height="34" rx="2"/><rect x="270" y="76" width="34" height="34" rx="2"/>
+            </g>
+            <text x="150" y="132" fill="rgba(214,238,255,0.6)" font-family="monospace" font-size="7">8,000+ images · SQLite</text>
+            <text x="10" y="16" fill="rgba(0,210,255,0.5)" font-family="monospace" font-size="9">ARCFACE · RETINAFACE · CLUSTERING</text>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-id">ACD-008 / Computer Vision</div>
+          <h3 class="proj-title">Face Search Engine</h3>
+          <p class="proj-desc">Desktop face-recognition tool that indexes an 8,000+ image library with RetinaFace detection and ArcFace embeddings, groups unknown faces by agglomerative clustering, and lets you browse, name and export people from a GUI backed by SQLite.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">DeepFace</span>
+            <span class="proj-chip">ArcFace</span>
+            <span class="proj-chip">Clustering</span>
+            <span class="proj-chip">SQLite · GUI</span>
+          </div>
+        </div>
+      </article>
+
     </div>
   </div>
 </section><!-- ─── EXPERIENCE ─── -->
@@ -1396,6 +1794,7 @@
           <li><div><strong>OpenCV Aiming System</strong> — Human detection, object tracking, depth estimation, closed-loop visual servoing for sensor-head orientation.</div></li>
           <li><div><strong>AMR Fleet Deployment</strong> — ROS2-based AMR and forklift systems in live factory floors; sensor fusion for localisation, CV-based precision docking, multi-axis closed-loop control with real-time drive tuning.</div></li>
           <li><div><strong>Servo Drives &amp; VFD Motor Tuning</strong> — Commissioning and parameter tuning of Siemens S1500 series drives, servo motors, and VFDs for precise motion control in AMR and industrial platforms.</div></li>
+          <li><div><strong>6-DOF Cobot Integration</strong> — Built a Python control SDK and web UI for a harmonic-drive collaborative arm: CANopen / CiA-402 drive bring-up, IK with self-collision guarding, synchronised S-curve motion and a virtual CAN bus for hardware-free validation.</div></li>
         </ul>
       </div>
 
@@ -1692,7 +2091,19 @@
             <span class="tl-badge" style="border-color:rgba(57,255,126,0.3);color:var(--lime);">Portfolio</span>
           </div>
           <h4>This Portfolio — Live</h4>
-          <p>Three browser-native robotics simulators, a full career archive, and a lab-grade design system — all deployed as a single-page GitHub Pages site.</p>
+          <p>Browser-native robotics simulators, a full career archive, and a lab-grade design system — all deployed as a single-page GitHub Pages site.</p>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot work"></div>
+        <div class="tl-card">
+          <div class="tl-top">
+            <span class="tl-date work">H2 2026</span>
+            <span class="tl-badge">Builds · Pune</span>
+          </div>
+          <h4>Cobot Bring-Up &amp; ROS 2 Mobile Robots</h4>
+          <p>Brought a 6-DOF harmonic-drive cobot up over CANopen / CiA-402 with an in-house Python SDK, shipped a sim/real ROS 2 forklift package, and started RL locomotion in Isaac Lab and a Pi 5 Ackermann robot.</p>
         </div>
       </div>
 
@@ -1761,7 +2172,7 @@
 <!-- ─── FOOTER ─── -->
 <footer>
   <div class="wrap footer-inner">
-    <span>Akshay Kangude · MS Robotics · akshaykangude35@gmail.com</span>
+    <span>© <span id="yr">2026</span> Akshay Kangude · MS Robotics · akshaykangude35@gmail.com</span>
     <div class="footer-links">
       <a href="https://github.com/akshaykangude" target="_blank">GitHub</a>
       <a href="https://linkedin.com/in/akshay-kangude-7057777106" target="_blank">LinkedIn</a>
@@ -1941,6 +2352,58 @@
     });
   }, { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('section[id]').forEach(s => scrollSpy.observe(s));
+
+  /* ══════════════════════════════════════════
+     MOBILE NAV TOGGLE (added)
+     ══════════════════════════════════════════ */
+  (function () {
+    var btn = document.getElementById('navToggle');
+    var links = document.querySelector('.nav-links');
+    if (!btn || !links) return;
+    btn.addEventListener('click', function () {
+      var open = links.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    links.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        links.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+    var yr = document.getElementById('yr');
+    if (yr) yr.textContent = new Date().getFullYear();
+  })();
+
+  /* ══════════════════════════════════════════
+     SCROLL REVEAL + OFFSCREEN PAUSE (added)
+     ══════════════════════════════════════════ */
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) document.documentElement.classList.add('reveal-on');
+    var items = document.querySelectorAll('.proj-card, .spec-cell, .tl-card');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var sibs = Array.prototype.indexOf.call(e.target.parentNode.children, e.target);
+        e.target.style.transitionDelay = (Math.min(sibs, 5) * 70) + 'ms';
+        e.target.classList.add('is-visible');
+        (function (t) { setTimeout(function () { t.style.transitionDelay = ''; }, 1200); })(e.target);
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.12 });
+    items.forEach(function (el) { io.observe(el); });
+    /* pause thumbnail animations while off-screen to save CPU */
+    var thumbs = document.querySelectorAll('.thumb-canvas');
+    var tio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        e.target.querySelectorAll('[class^="a-"], [class*=" a-"]').forEach(function (n) {
+          n.style.animationPlayState = e.isIntersecting ? 'running' : 'paused';
+        });
+      });
+    });
+    thumbs.forEach(function (t) { tio.observe(t); });
+  })();
 
   /* ══════════════════════════════════════════
      GALLERY AUTH
