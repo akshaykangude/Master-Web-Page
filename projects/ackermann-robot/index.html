@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ackermann Robot (Pi 5) – Live Demo</title>
+<meta name="description" content="Browser twin of an Ackermann mobile robot on Raspberry Pi 5: Ackermann kinematics, RPLidar C1, SLAM occupancy mapping, IMU-fused odometry, A* + pure-pursuit navigation, teleop and demo patterns.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpolygon points='40,4 72,22 72,58 40,76 8,58 8,22' fill='%23060d18' stroke='%2300d2ff' stroke-width='3'/%3E%3Ctext x='40' y='51' text-anchor='middle' font-family='Arial' font-size='26' font-weight='700' fill='%2300d2ff'%3EAK%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#07090f;--panel:#0d1017;--raised:#12171f;--line:#1c2330;--linebr:#263040;--text:#dce4f0;--dim:#6b7a90;--faint:#3a4455;
+  --blue:#4d9de0;--green:#2ec27e;--amber:#f5a623;--red:#e05c5c;--purple:#a78bfa;--mono:'JetBrains Mono',monospace;}
+html,body{height:100%;}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);overflow:hidden;display:flex;flex-direction:column;}
+#topbar{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0;gap:10px;}
+#topbar .title{font-size:12px;font-weight:700;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#topbar .title span{color:var(--text);}
+#topbar a{font-size:11px;color:var(--dim);text-decoration:none;padding:3px 10px;border:1px solid var(--line);border-radius:3px;white-space:nowrap;}
+#topbar a:hover{color:var(--blue);border-color:var(--blue);}
+#shell{display:flex;flex:1;overflow:hidden;min-height:0;}
+#viewport{flex:1;position:relative;background:#05070b;overflow:hidden;min-width:0;}
+#map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none;}
+.vp-info{position:absolute;left:12px;top:10px;font-size:11px;line-height:1.75;background:rgba(13,16,23,.88);border:1px solid var(--line);border-radius:4px;padding:8px 10px;pointer-events:none;}
+.vp-info b{color:var(--text);} .vp-info span{color:var(--dim);}
+.badge{position:absolute;right:12px;top:10px;font-size:10px;font-weight:800;letter-spacing:.08em;padding:5px 9px;border-radius:3px;border:1px solid rgba(77,157,224,.5);color:var(--blue);background:rgba(13,16,23,.88);pointer-events:none;}
+.banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:12px;font-weight:800;padding:7px 14px;border-radius:4px;display:none;pointer-events:none;white-space:nowrap;}
+.banner.show{display:block;} .banner.err{background:rgba(224,92,92,.18);border:1px solid rgba(224,92,92,.6);color:#ff8a8a;} .banner.warn{background:rgba(245,166,35,.15);border:1px solid rgba(245,166,35,.55);color:var(--amber);}
+.legend{position:absolute;left:12px;bottom:10px;font-size:10px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap;pointer-events:none;}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;}
+#panel{width:400px;flex-shrink:0;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;}
+.tabs{display:flex;border-bottom:1px solid var(--line);flex-shrink:0;}
+.tab{flex:1;font-size:11px;font-weight:600;text-align:center;line-height:34px;cursor:pointer;color:var(--faint);border-bottom:2px solid transparent;user-select:none;}
+.tab:hover{color:var(--dim);} .tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+.panes{flex:1;overflow-y:auto;min-height:0;}
+.pane{display:none;padding:12px 14px 18px;} .pane.active{display:block;}
+.sh{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);border-top:1px solid var(--line);padding-top:12px;margin:14px 0 8px;display:flex;justify-content:space-between;gap:8px;}
+.sh.first{border-top:none;padding-top:0;margin-top:0;}
+.sh small{font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint);}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center;}
+.btn{flex:1;font-family:var(--mono);font-size:11px;font-weight:700;padding:7px 6px;background:var(--raised);color:var(--text);border:1px solid var(--linebr);border-radius:3px;cursor:pointer;white-space:nowrap;user-select:none;}
+.btn:hover{border-color:var(--blue);color:var(--blue);}
+.btn.on{background:rgba(77,157,224,.18);border-color:var(--blue);color:#fff;}
+.btn.go{background:rgba(46,194,126,.12);border-color:rgba(46,194,126,.45);color:var(--green);}
+.btn.stop{background:rgba(224,92,92,.14);border-color:rgba(224,92,92,.5);color:var(--red);}
+.btn.big{font-size:12px;padding:11px 8px;}
+select{font-family:var(--mono);font-size:11px;background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:3px;padding:6px;flex:1;}
+.joywrap{display:flex;gap:12px;align-items:center;}
+#joy{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#141a23,#0a0d13);border:1px solid var(--linebr);touch-action:none;cursor:grab;flex-shrink:0;}
+.keys{font-size:10px;line-height:1.8;color:var(--dim);}
+.keys b{color:var(--text);border:1px solid var(--linebr);border-radius:3px;padding:0 4px;}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:10.5px;color:var(--dim);}
+.stats b{color:var(--text);font-weight:600;}
+canvas.mini{width:100%;background:#05070b;border:1px solid var(--line);border-radius:3px;display:block;}
+.chk{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);cursor:pointer;user-select:none;}
+.sl{width:100%;accent-color:var(--blue);}
+.note{font-size:10px;line-height:1.65;color:var(--faint);margin-top:10px;}
+.note b{color:var(--dim);}
+.msg{font-size:10.5px;color:var(--dim);min-height:16px;margin-top:6px;}
+.msg.ok{color:var(--green);} .msg.err{color:var(--red);}
+@media (max-width:860px){
+  body{overflow:auto;height:auto;}
+  #shell{flex-direction:column;overflow:visible;}
+  #viewport{height:52vh;min-height:300px;flex:none;}
+  #panel{width:100%;border-left:none;border-top:1px solid var(--line);}
+  .panes{overflow:visible;}
+  .legend{display:none;}
+  .vp-info{font-size:10px;}
+}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="title">ACKERMANN BOT <span>· Raspberry Pi 5 · ROS 2 Control Center Twin</span></div>
+  <a href="../../index.html#projects">← Portfolio</a>
+</div>
+<div id="shell">
+  <div id="viewport">
+    <canvas id="map"></canvas>
+    <div class="vp-info" id="info"></div>
+    <div class="badge" id="modeBadge">TELEOP</div>
+    <div class="banner" id="banner"></div>
+    <div class="legend">
+      <span><i style="background:#2ec27e"></i>SLAM pose</span>
+      <span><i style="background:#f5a623"></i>wheel odom</span>
+      <span><i style="background:#a78bfa"></i>EKF (odom+IMU)</span>
+      <span><i style="background:#4d9de0"></i>Nav path</span>
+      <span><i style="background:#ff5a5a;height:4px;width:4px;border-radius:2px"></i>LiDAR</span>
+    </div>
+  </div>
+  <div id="panel">
+    <div class="tabs">
+      <div class="tab active" data-tab="drive">Drive</div>
+      <div class="tab" data-tab="sense">Sensors</div>
+      <div class="tab" data-tab="map">Map &amp; Nav</div>
+    </div>
+    <div class="panes">
+      <div class="pane active" id="pane-drive">
+        <div class="sh first">Mode</div>
+        <div class="row">
+          <button class="btn on" data-mode="teleop">Teleop</button>
+          <button class="btn" data-mode="nav">Nav2 goal</button>
+          <button class="btn" data-mode="pattern">Demo pattern</button>
+        </div>
+        <div class="row">
+          <button class="btn stop big" id="btnEstop">■ E-STOP (Space)</button>
+          <button class="btn" id="btnResetBot" style="flex:0 0 110px;">Reset robot</button>
+        </div>
+        <div class="sh">Teleop <small>joystick · WASD / arrows</small></div>
+        <div class="joywrap">
+          <canvas id="joy" width="300" height="300"></canvas>
+          <div class="keys"><b>W</b>/<b>↑</b> forward<br><b>S</b>/<b>↓</b> reverse<br><b>A</b> <b>D</b> steer<br><b>Space</b> E-STOP<br>drag the stick: up = speed, sideways = steering</div>
+        </div>
+        <div class="row" style="margin-top:10px;"><span style="font-size:10.5px;color:var(--dim);flex:0 0 auto;">speed limit</span><input type="range" class="sl" id="spdLim" min="20" max="100" value="70" style="flex:1"><b id="spdVal" style="font-size:10.5px;">70 %</b></div>
+        <div class="sh">Demo patterns <small>demo_drive.py</small></div>
+        <div class="row">
+          <select id="selPattern"><option value="figure8">figure8</option><option value="slalom">slalom</option><option value="square">square</option><option value="reverse_park">reverse_park</option></select>
+          <button class="btn go" id="btnPattern" style="flex:0 0 110px;">▶ Run</button>
+        </div>
+        <div class="sh">Steering &amp; drive</div>
+        <canvas class="mini" id="steer" height="170"></canvas>
+        <div class="stats" id="driveStats" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="pane" id="pane-sense">
+        <div class="sh first">RPLidar C1 <small>360° · 10 Hz · 12 m</small></div>
+        <canvas class="mini" id="lidar" height="300"></canvas>
+        <div class="sh">Pi Camera <small>forward, 62° FOV</small></div>
+        <canvas class="mini" id="cam" height="150"></canvas>
+        <div class="sh">IMU · encoders · power</div>
+        <div class="stats" id="senseStats"></div>
+        <div class="sh">Localisation error <small>vs. ground truth</small></div>
+        <div class="stats" id="locStats"></div>
+        <p class="note"><b>Wheel odometry</b> integrates encoder speed with steering-angle yaw, so a tiny servo offset makes it drift. The <b>EKF</b> fuses the IMU gyro and drifts far less; <b>SLAM Toolbox</b> scan-matches against the map and stays locked.</p>
+      </div>
+
+      <div class="pane" id="pane-map">
+        <div class="sh first">SLAM map <small>log-odds occupancy · 4 cm</small></div>
+        <div class="stats" id="mapStats"></div>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn" id="btnSave">💾 Save map (.pgm + .yaml)</button>
+          <button class="btn" id="btnClear">Clear map</button>
+        </div>
+        <div class="sh">Navigation <small>A* on inflated map + regulated pure pursuit</small></div>
+        <div class="row"><button class="btn" data-mode="nav">Click the map to set a goal</button><button class="btn stop" id="btnCancel" style="flex:0 0 100px;">Cancel</button></div>
+        <div class="msg" id="navMsg">Switch to Nav2 goal mode and click on mapped (free) floor.</div>
+        <div class="sh">Layers</div>
+        <label class="chk"><input type="checkbox" id="lyTruth"> Ground-truth walls</label>
+        <label class="chk"><input type="checkbox" id="lyOdom" checked> Wheel-odometry trail</label>
+        <label class="chk"><input type="checkbox" id="lyEkf" checked> EKF trail</label>
+        <label class="chk"><input type="checkbox" id="lyScan" checked> LiDAR points</label>
+        <label class="chk"><input type="checkbox" id="lyInfl"> Inflation (planner cost)</label>
+        <p class="note">Same geometry as <b>config/geometry.yaml</b>: wheelbase 170 mm, track 165 mm, max steer 0.45 rad (26°), max speed 0.35 m/s. Kinematics are a direct port of <b>kinematics.py</b> (twist_to_ackermann, front_wheel_angles, rear_to_body, integrate_pose).</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

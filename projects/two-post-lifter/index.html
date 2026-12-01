@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two-Post Hydraulic Lifter – Live Demo</title>
+<meta name="description" content="Digital twin of a hydraulic two-post pallet lifter: ESP32 + Arduino Mega controller logic, 4 motorised forks, limit-switch safety, speed learning, lamps and pallet handling — running in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpolygon points='40,4 72,22 72,58 40,76 8,58 8,22' fill='%23060d18' stroke='%2300d2ff' stroke-width='3'/%3E%3Ctext x='40' y='51' text-anchor='middle' font-family='Arial' font-size='26' font-weight='700' fill='%2300d2ff'%3EAK%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#07090f;--panel:#0d1017;--raised:#12171f;--line:#1c2330;--linebr:#263040;
+  --text:#dce4f0;--dim:#6b7a90;--faint:#3a4455;
+  --blue:#4d9de0;--green:#2ec27e;--amber:#f5a623;--red:#e05c5c;--purple:#a78bfa;--fork:#f0b429;
+  --mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);overflow:hidden;display:flex;flex-direction:column;}
+#topbar{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0;gap:10px;}
+#topbar .title{font-size:12px;font-weight:700;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#topbar .title span{color:var(--text);}
+#topbar .links{display:flex;gap:8px;}
+#topbar a{font-size:11px;color:var(--dim);text-decoration:none;padding:3px 10px;border:1px solid var(--line);border-radius:3px;white-space:nowrap;}
+#topbar a:hover{color:var(--blue);border-color:var(--blue);}
+#shell{display:flex;flex:1;overflow:hidden;min-height:0;}
+#viewport{flex:1;position:relative;background:#05070b;overflow:hidden;min-width:0;}
+#viewport canvas{display:block;width:100%;height:100%;cursor:grab;outline:none;}
+#viewport canvas:active{cursor:grabbing;}
+.vp-info{position:absolute;left:12px;top:10px;font-size:11px;line-height:1.75;background:rgba(13,16,23,.88);border:1px solid var(--line);border-radius:4px;padding:8px 10px;pointer-events:none;min-width:230px;}
+.vp-info b{color:var(--text);} .vp-info span{color:var(--dim);} .vp-info .q{color:var(--red);}
+.lamps{position:absolute;right:12px;top:10px;display:flex;gap:8px;align-items:center;background:rgba(13,16,23,.88);border:1px solid var(--line);border-radius:4px;padding:7px 10px;font-size:10px;color:var(--dim);pointer-events:none;}
+.lamp{width:14px;height:14px;border-radius:50%;background:#1a2029;border:1px solid #2a3240;}
+.lamp.r.on{background:#ff4d4d;box-shadow:0 0 12px #ff4d4d;} .lamp.g.on{background:#2ee27e;box-shadow:0 0 12px #2ee27e;} .lamp.b.on{background:#4da3ff;box-shadow:0 0 12px #4da3ff;}
+.banner{position:absolute;left:50%;top:54px;transform:translateX(-50%);font-size:12px;font-weight:800;letter-spacing:.06em;padding:7px 14px;border-radius:4px;display:none;white-space:nowrap;pointer-events:none;}
+.banner.show{display:block;}
+.banner.err{background:rgba(224,92,92,.18);border:1px solid rgba(224,92,92,.6);color:#ff8a8a;}
+.banner.warn{background:rgba(245,166,35,.15);border:1px solid rgba(245,166,35,.55);color:var(--amber);}
+.vp-hint{position:absolute;left:12px;bottom:10px;font-size:10px;color:var(--faint);pointer-events:none;}
+.vp-controls{position:absolute;right:12px;bottom:10px;display:flex;gap:6px;align-items:center;}
+.vbtn{font-family:var(--mono);font-size:10px;padding:4px 8px;background:rgba(13,16,23,.88);color:var(--dim);border:1px solid var(--line);border-radius:3px;cursor:pointer;}
+.vbtn:hover,.vbtn.on{color:var(--blue);border-color:var(--blue);}
+#panel{width:410px;flex-shrink:0;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;}
+.tabs{display:flex;border-bottom:1px solid var(--line);flex-shrink:0;}
+.tab{flex:1;font-size:11px;font-weight:600;text-align:center;line-height:34px;cursor:pointer;color:var(--faint);border-bottom:2px solid transparent;user-select:none;}
+.tab:hover{color:var(--dim);} .tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+.panes{flex:1;overflow-y:auto;min-height:0;}
+.pane{display:none;padding:12px 14px 18px;} .pane.active{display:block;}
+.sh{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);border-top:1px solid var(--line);padding-top:12px;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.sh.first{border-top:none;padding-top:0;margin-top:0;}
+.sh small{font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint);}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
+.btn{flex:1;font-family:var(--mono);font-size:11px;font-weight:700;padding:7px 6px;background:var(--raised);color:var(--text);border:1px solid var(--linebr);border-radius:3px;cursor:pointer;white-space:nowrap;user-select:none;touch-action:none;}
+.btn:hover{border-color:var(--blue);color:var(--blue);}
+.btn.held{background:rgba(77,157,224,.25);border-color:var(--blue);color:#fff;}
+.btn.blue{background:rgba(77,157,224,.14);border-color:rgba(77,157,224,.5);color:var(--blue);}
+.btn.go{background:rgba(46,194,126,.12);border-color:rgba(46,194,126,.45);color:var(--green);}
+.btn.purple{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.45);color:var(--purple);}
+.btn.stop{background:rgba(224,92,92,.14);border-color:rgba(224,92,92,.5);color:var(--red);}
+.btn.big{font-size:12px;padding:11px 8px;}
+.btn.sm{flex:0 0 auto;padding:5px 7px;font-size:10.5px;}
+.chk{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);cursor:pointer;user-select:none;}
+.chk.byp{color:var(--amber);font-weight:700;}
+.ls{font-size:10.5px;color:var(--dim);display:flex;gap:14px;margin-top:4px;}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#1a2029;border:1px solid #2a3240;vertical-align:-1px;margin-right:4px;}
+.dot.on{background:var(--red);border-color:var(--red);box-shadow:0 0 6px var(--red);}
+.dot.ok{background:var(--green);border-color:var(--green);}
+.selector{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;gap:8px;background:#0a0d13;border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px;user-select:none;}
+.sel-side{font-size:10.5px;font-weight:700;color:var(--dim);cursor:pointer;padding:6px;border-radius:4px;text-align:center;border:1px solid transparent;}
+.sel-side:hover{border-color:var(--linebr);color:var(--text);}
+.sel-side.on{color:#fff;background:rgba(77,157,224,.18);border-color:var(--blue);}
+.sel-side small{display:block;font-weight:400;font-size:9px;color:var(--faint);margin-top:2px;}
+.knob{width:54px;height:54px;border-radius:50%;margin:auto;background:radial-gradient(circle at 35% 35%,#2b3442,#141a23);border:2px solid #3a4455;position:relative;cursor:pointer;transition:transform .25s;}
+.knob::after{content:"";position:absolute;left:50%;top:5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:var(--amber);}
+.fork{border:1px solid var(--line);border-radius:4px;padding:8px;margin-bottom:8px;}
+.fork-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;}
+.fork-h b{color:var(--fork);}
+.fork-h .pos{color:var(--text);font-weight:700;}
+.fork-h .pos.q{color:var(--red);}
+.gl{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:10.5px;color:var(--dim);}
+input[type=number],select{font-family:var(--mono);font-size:11px;background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:3px;padding:4px 6px;width:72px;}
+input[type=number]:focus{outline:none;border-color:var(--blue);}
+table.t{width:100%;border-collapse:collapse;font-size:10.5px;}
+table.t th{color:var(--faint);font-weight:600;text-align:left;padding:4px;border-bottom:1px solid var(--line);}
+table.t td{padding:4px;border-bottom:1px solid var(--line);color:var(--dim);white-space:nowrap;}
+table.t td input{width:62px;}
+.bar{height:6px;background:var(--raised);border-radius:3px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;}
+.bar i{display:block;height:100%;background:var(--fork);}
+#log{height:calc(100vh - 170px);min-height:260px;overflow:auto;background:#05070b;border:1px solid var(--line);border-radius:3px;padding:6px 8px;font-size:10.5px;line-height:1.6;white-space:pre;color:var(--dim);}
+#log .tx{color:#7ab8e8;} #log .rx{color:#6fcf9a;} #log .er{color:var(--red);} #log .ln{color:var(--amber);}
+.note{font-size:10px;line-height:1.65;color:var(--faint);margin-top:10px;}
+.note b{color:var(--dim);}
+.msg{font-size:10.5px;color:var(--green);min-height:16px;margin-top:6px;}
+@media (max-width:860px){
+  body{overflow:auto;height:auto;}
+  #shell{flex-direction:column;overflow:visible;}
+  #viewport{height:56vh;min-height:330px;flex:none;}
+  #panel{width:100%;border-left:none;border-top:1px solid var(--line);}
+  .panes{overflow:visible;}
+  .vp-hint{display:none;}
+  .vp-info{font-size:10px;min-width:0;}
+  #log{height:420px;}
+}
+</style>
+<script type="importmap">{ "imports": { "three": "../ferro-cobot/lib/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="topbar">
+  <div class="title">TWO-POST LIFTER <span>· ESP32 + Arduino Mega Digital Twin</span></div>
+  <div class="links"><a href="../../index.html#projects">← Portfolio</a></div>
+</div>
+
+<div id="shell">
+  <div id="viewport">
+    <div class="vp-info" id="info"></div>
+    <div class="lamps"><span>LAMPS</span><div class="lamp r" id="lampR"></div><div class="lamp g" id="lampG"></div><div class="lamp b" id="lampB"></div></div>
+    <div class="banner" id="banner"></div>
+    <div class="vp-hint">Drag: orbit · Right-drag: pan · Scroll: zoom · Esc: STOP ALL</div>
+    <div class="vp-controls">
+      <span style="font-size:10px;color:var(--faint);">sim speed</span>
+      <button class="vbtn" data-speed="1">×1</button>
+      <button class="vbtn on" data-speed="5">×5</button>
+      <button class="vbtn" data-speed="15">×15</button>
+      <button class="vbtn" id="btnView">Reset view</button>
+    </div>
+  </div>
+
+  <div id="panel">
+    <div class="tabs">
+      <div class="tab active" data-tab="op">Operate</div>
+      <div class="tab" data-tab="par">Parameters</div>
+      <div class="tab" data-tab="io">I/O</div>
+      <div class="tab" data-tab="log">Log</div>
+    </div>
+    <div class="panes">
+
+      <!-- OPERATE -->
+      <div class="pane active" id="pane-op">
+        <div class="sh first">Connection <small id="connTxt">● Simulator — Wi-Fi link OK</small></div>
+        <div class="row">
+          <button class="btn stop big" id="btnStopAll">■ STOP ALL (Esc)</button>
+          <button class="btn big" id="btnReset" style="flex:0 0 120px;">RESET</button>
+        </div>
+        <div class="row"><button class="btn" id="btnWifi">Simulate Wi-Fi drop</button></div>
+
+        <div class="sh">Hydraulic lift <small>both posts = one unit</small></div>
+        <div class="row">
+          <button class="btn blue" data-hold="HYD 0 U H" data-release="HYD 0 S">▲ UP (hold)</button>
+          <button class="btn blue" data-hold="HYD 0 D H" data-release="HYD 0 S">▼ DOWN (hold)</button>
+          <button class="btn stop" data-cmd="HYD 0 S">■ STOP LIFT</button>
+        </div>
+        <div class="row">
+          <button class="btn" data-cmd="HYD 0 U L">⤒ to TOP</button>
+          <button class="btn" data-cmd="HYD 0 D L">⤓ to BOTTOM</button>
+          <label class="chk byp" style="flex:1;justify-content:center;"><input type="checkbox" id="chkByp"> Bypass limit SW</label>
+        </div>
+        <div class="ls"><span><i class="dot" id="dTop"></i>TOP LS</span><span><i class="dot" id="dBot"></i>BOTTOM LS</span><span id="liftTxt"></span></div>
+
+        <div class="sh">Forks — master</div>
+        <div class="selector">
+          <div class="sel-side" data-sel="B">BACK / CLOSE<small id="selB">to back LS</small></div>
+          <div class="knob" id="knob" title="Selector: click to return to OFF"></div>
+          <div class="sel-side" data-sel="F">FWD / OPEN<small id="selF">to front LS</small></div>
+        </div>
+        <div class="row">
+          <button class="btn go" data-cmd="SEEK A F">⇇⇉ ALL FORWARD / OPEN</button>
+          <button class="btn purple" data-cmd="SEEK A B">⇉⇇ ALL BACK / CLOSE</button>
+        </div>
+        <div class="row">
+          <button class="btn" data-cmd="HOME A">⌂ HOME ALL</button>
+          <button class="btn" data-cmd="SEEK P1 F">P1 open</button>
+          <button class="btn" data-cmd="SEEK P1 B">P1 close</button>
+        </div>
+        <div class="row">
+          <button class="btn stop" data-cmd="FSTOP A">■ STOP FORKS</button>
+          <button class="btn" data-cmd="SEEK P2 F">P2 open</button>
+          <button class="btn" data-cmd="SEEK P2 B">P2 close</button>
+        </div>
+
+        <div class="sh">Forks — individual <small>no encoders: pos = speed × time</small></div>
+        <div id="forkCards"></div>
+
+        <div class="sh">Simulator — physical inputs</div>
+        <div class="row" style="align-items:center;">
+          <label class="chk" style="color:var(--red);font-weight:700;"><input type="checkbox" id="chkEstop"> E-STOP pressed</label>
+        </div>
+        <div class="row">
+          <button class="btn" data-hold="MASTER F" data-release="MASTER S" data-raw="1">Master FWD button</button>
+          <button class="btn" data-hold="MASTER B" data-release="MASTER S" data-raw="1">Master BACK button</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnPallet">Reset pallet</button>
+        </div>
+        <p class="note">Try it: <b>HOME ALL</b> → <b>ALL FORWARD</b> (forks learn their speed) → <b>to TOP</b> lifts the pallet. Open a fork while the pallet is up and it drops. Set a fork's <b>Invert dir</b> wrong in Parameters and watch the controller catch it.</p>
+      </div>
+
+      <!-- PARAMETERS -->
+      <div class="pane" id="pane-par">
+        <div class="sh first">Settings file</div>
+        <div class="row">
+          <button class="btn" id="btnDl">⬇ DOWNLOAD PARAMS</button>
+          <button class="btn" id="btnUl">⬆ LOAD PARAMS</button>
+          <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+        </div>
+        <div class="sh">Fork parameters</div>
+        <table class="t">
+          <thead><tr><th></th><th>F1</th><th>F2</th><th>F3</th><th>F4</th></tr></thead>
+          <tbody id="parForks"></tbody>
+        </table>
+        <div class="sh">General</div>
+        <table class="t"><tbody id="parGen"></tbody></table>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn go" id="btnApply">✔ APPLY &amp; SAVE</button>
+          <button class="btn" id="btnDefaults">Defaults</button>
+        </div>
+        <div class="msg" id="parMsg"></div>
+        <p class="note">Each fork learns <b>mm/s at PWM 255</b> on every full stroke between its switches; the app stores it. <b>Invert dir</b> must match the motor wiring (1 on this machine) — set it wrong to see the limit-switch protection trip.</p>
+      </div>
+
+      <!-- I/O -->
+      <div class="pane" id="pane-io">
+        <div class="sh first">Inputs <small>NO switches · LED = contact closed</small></div>
+        <table class="t"><thead><tr><th>Function</th><th>Pin</th><th>State</th></tr></thead><tbody id="ioIn"></tbody></table>
+        <div class="msg" id="ioClosed" style="color:var(--dim);"></div>
+        <div class="sh">Outputs <small>relays, active-LOW</small></div>
+        <table class="t"><thead><tr><th>Function</th><th>Pin</th><th>State</th></tr></thead><tbody id="ioOut"></tbody></table>
+        <div class="sh">Motors <small>Cytron PWM / DIR</small></div>
+        <table class="t"><thead><tr><th>Fork</th><th>PWM / DIR</th><th>Output</th></tr></thead><tbody id="ioMot"></tbody></table>
+        <p class="note">Final machine pin map (locked 18-11-2026). Every switch is read on every loop pass, independently of the 50 Hz fork loop.</p>
+      </div>
+
+      <!-- LOG -->
+      <div class="pane" id="pane-log">
+        <div class="sh first">Protocol + events <small>&gt; app→Mega · &lt; Mega→app · *HH = XOR checksum</small></div>
+        <div class="row"><button class="btn sm" id="btnLogClr">clear</button><label class="chk"><input type="checkbox" id="chkPause"> pause</label></div>
+        <div id="log"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

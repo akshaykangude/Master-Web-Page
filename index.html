@@ -142,8 +142,6 @@
       .nav-links a { padding: 12px 14px; }
     }
 
-    @media (min-width: 1181px) { #projects .projects-grid { grid-template-columns: repeat(4, 1fr); } }
-
     /* ─── PROJECT STATUS BADGE (added) ─── */
     .proj-status {
       position: absolute; bottom: 10px; right: 10px; z-index: 2;
@@ -980,7 +978,7 @@
   <div class="wrap">
     <div class="sec-label">Live Demos</div>
     <h2 class="sec-title">Active Simulations</h2>
-    <p class="sec-sub">Four browser-native robotics simulators running in real time — path planning, SLAM navigation, robot kinematics, and a full digital twin of the FERRO cobot with IK, collision guarding and a simulated CANopen bus.</p>
+    <p class="sec-sub">Six browser-native simulators running in real time — path planning, LiDAR SLAM, robot kinematics, and live digital twins of three real machines: the FERRO cobot, the two-post hydraulic lifter and the Ackermann robot.</p>
 
     <div class="projects-grid">
 
@@ -1163,6 +1161,79 @@
         </div>
       </article>
 
+      <!-- TWO-POST LIFTER -->
+      <article class="proj-card">
+        <div class="proj-thumb">
+          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0c1627"/>
+            <rect x="70" y="30" width="14" height="130" fill="rgba(255,183,0,0.12)" stroke="#ffb700" stroke-width="1.5"/>
+            <rect x="236" y="30" width="14" height="130" fill="rgba(255,183,0,0.12)" stroke="#ffb700" stroke-width="1.5"/>
+            <g class="a-lift">
+            <line class="a-forkL" x1="84" y1="96" x2="128" y2="96" stroke="#00d2ff" stroke-width="4" stroke-linecap="round"/>
+            <line class="a-forkR" x1="236" y1="96" x2="192" y2="96" stroke="#00d2ff" stroke-width="4" stroke-linecap="round"/>
+            <rect x="120" y="98" width="80" height="14" rx="1" fill="rgba(0,210,255,0.08)" stroke="rgba(0,210,255,0.4)" stroke-width="1"/>
+            <text x="138" y="108" fill="rgba(0,210,255,0.6)" font-family="monospace" font-size="7">PALLET</text>
+            </g>
+            <line x1="160" y1="70" x2="160" y2="50" stroke="#39ff7e" stroke-width="1.5"/><polygon points="155,52 165,52 160,44" fill="#39ff7e"/>
+            <circle class="a-lampR" cx="40" cy="50" r="5" fill="#ff4060" opacity="0.8"/><circle class="a-lampY" cx="40" cy="64" r="5" fill="#ffb700" opacity="0.5"/><circle class="a-lampG" cx="40" cy="78" r="5" fill="#39ff7e" opacity="0.9"/>
+            <text x="262" y="58" fill="rgba(0,210,255,0.6)" font-family="monospace" font-size="7">WiFi</text>
+            <path d="M262 66 q12 -10 24 0 M266 72 q8 -6 16 0" fill="none" stroke="rgba(0,210,255,0.5)" stroke-width="1"/>
+            <text x="10" y="16" fill="rgba(255,183,0,0.6)" font-family="monospace" font-size="9">HYDRAULIC LIFT · ESP32 + MEGA · PYTHON</text>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-id">PRJ-005 / Machine Control</div>
+          <h3 class="proj-title">Two-Post Hydraulic Lifter</h3>
+          <p class="proj-desc">Hydraulic two-post pallet lifter with four motorised forks. ESP32 Wi-Fi bridge + Arduino Mega running all the logic — limit-switch interlocks, homing, go-to-mm, speed learning, wiring-fault detection, lamps. The live twin runs the same controller logic with the 3D machine, pallet and protocol log.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">ESP32</span>
+            <span class="proj-chip">Arduino Mega</span>
+            <span class="proj-chip">Interlocks</span>
+            <span class="proj-chip">Python App</span>
+          </div>
+          <div class="proj-links">
+            <a class="proj-link demo" href="./projects/two-post-lifter/index.html" target="_blank">▶ Run Demo</a>
+            <a class="proj-link src" href="https://github.com/akshaykangude/two-post-lifter" target="_blank">GitHub</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- ACKERMANN PI 5 -->
+      <article class="proj-card">
+        <div class="proj-thumb">
+          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0c1627"/>
+            <rect x="110" y="40" width="80" height="110" rx="10" fill="rgba(0,210,255,0.06)" stroke="#00d2ff" stroke-width="1.5"/>
+            <g class="a-steer" style="transform-origin:102px 61px"><rect x="96" y="48" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/></g>
+            <g class="a-steer" style="transform-origin:198px 61px"><rect x="192" y="48" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/></g>
+            <rect x="96" y="114" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/>
+            <rect x="192" y="114" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/>
+            <circle cx="150" cy="80" r="9" fill="rgba(57,255,126,0.15)" stroke="#39ff7e" stroke-width="1.5"/>
+            <circle class="a-ring" cx="150" cy="80" r="40" fill="none" stroke="rgba(57,255,126,0.15)" stroke-width="0.8" stroke-dasharray="2,3"/>
+            <rect x="128" y="104" width="44" height="26" rx="2" fill="rgba(255,183,0,0.08)" stroke="rgba(255,183,0,0.4)" stroke-width="1"/>
+            <text x="135" y="120" fill="rgba(255,183,0,0.8)" font-family="monospace" font-size="7">PI 5</text>
+            <path class="a-dash" d="M150 40 Q190 0 250 30" fill="none" stroke="rgba(57,255,126,0.35)" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="10" y="16" fill="rgba(0,210,255,0.5)" font-family="monospace" font-size="9">ACKERMANN · RPLIDAR C1 · SLAM TOOLBOX</text>
+          </svg>
+        </div>
+        <div class="proj-body">
+          <div class="proj-id">PRJ-006 / Mobile Robot</div>
+          <h3 class="proj-title">Ackermann Robot — Pi 5</h3>
+          <p class="proj-desc">Car-like robot on a Raspberry Pi 5 — encoder motors, servo steering, RPLidar C1, IMU and Pi camera on ROS 2 Jazzy with SLAM Toolbox and Nav2. The live twin maps a room with LiDAR, fuses odometry with the IMU, and drives to clicked goals with true Ackermann kinematics.</p>
+          <div class="proj-chips">
+            <span class="proj-chip">Raspberry Pi 5</span>
+            <span class="proj-chip">SLAM Toolbox</span>
+            <span class="proj-chip">Nav2</span>
+            <span class="proj-chip">I²C Motor Driver</span>
+          </div>
+          <div class="proj-links">
+            <a class="proj-link demo" href="./projects/ackermann-robot/index.html" target="_blank">▶ Run Demo</a>
+            <a class="proj-link src" href="https://github.com/akshaykangude/Ackermann_Bot" target="_blank">GitHub</a>
+          </div>
+        </div>
+      </article>
+
+
 
     </div>
   </div>
@@ -1173,7 +1244,7 @@
   <div class="wrap">
     <div class="sec-label">2026 · Hardware + ROS 2</div>
     <h2 class="sec-title">Current Builds</h2>
-    <p class="sec-sub">Real robots on the bench right now — ROS 2 mobile platforms, RL locomotion, and embedded machine control.</p>
+    <p class="sec-sub">Also on the bench — a ROS 2 forklift, learned quadruped locomotion and an animatronic eye mechanism.</p>
 
     <div class="projects-grid">
 
@@ -1211,41 +1282,6 @@
         </div>
       </article>
 
-      <!-- ACKERMANN PI 5 -->
-      <article class="proj-card">
-        <div class="proj-thumb">
-          <span class="proj-status amber">◐ IN PROGRESS</span>
-          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-            <rect width="320" height="180" fill="#0c1627"/>
-            <rect x="110" y="40" width="80" height="110" rx="10" fill="rgba(0,210,255,0.06)" stroke="#00d2ff" stroke-width="1.5"/>
-            <g class="a-steer" style="transform-origin:102px 61px"><rect x="96" y="48" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/></g>
-            <g class="a-steer" style="transform-origin:198px 61px"><rect x="192" y="48" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/></g>
-            <rect x="96" y="114" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/>
-            <rect x="192" y="114" width="12" height="26" rx="3" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="1"/>
-            <circle cx="150" cy="80" r="9" fill="rgba(57,255,126,0.15)" stroke="#39ff7e" stroke-width="1.5"/>
-            <circle class="a-ring" cx="150" cy="80" r="40" fill="none" stroke="rgba(57,255,126,0.15)" stroke-width="0.8" stroke-dasharray="2,3"/>
-            <rect x="128" y="104" width="44" height="26" rx="2" fill="rgba(255,183,0,0.08)" stroke="rgba(255,183,0,0.4)" stroke-width="1"/>
-            <text x="135" y="120" fill="rgba(255,183,0,0.8)" font-family="monospace" font-size="7">PI 5</text>
-            <path class="a-dash" d="M150 40 Q190 0 250 30" fill="none" stroke="rgba(57,255,126,0.35)" stroke-width="1.5" stroke-dasharray="4,3"/>
-            <text x="10" y="16" fill="rgba(0,210,255,0.5)" font-family="monospace" font-size="9">ACKERMANN · RPLIDAR C1 · SLAM TOOLBOX</text>
-          </svg>
-        </div>
-        <div class="proj-body">
-          <div class="proj-id">BLD-002 / Mobile Robot</div>
-          <h3 class="proj-title">Ackermann Robot — Pi 5</h3>
-          <p class="proj-desc">Car-like mobile robot on a metal Ackermann chassis — encoder drive motors, servo steering, RPLidar C1, IMU and Pi camera on a Raspberry Pi 5. URDF for Gazebo + RViz, SLAM Toolbox mapping, and a Python GUI streaming live sensor, camera and map data. Target: Nav2 on-board.</p>
-          <div class="proj-chips">
-            <span class="proj-chip">Raspberry Pi 5</span>
-            <span class="proj-chip">SLAM Toolbox</span>
-            <span class="proj-chip">Nav2</span>
-            <span class="proj-chip">I²C Motor Driver</span>
-          </div>
-          <div class="proj-links">
-            <a class="proj-link src" href="https://github.com/akshaykangude/Ackermann_Bot" target="_blank">GitHub</a>
-          </div>
-        </div>
-      </article>
-
       <!-- ISAAC LAB RL -->
       <article class="proj-card">
         <div class="proj-thumb">
@@ -1264,7 +1300,7 @@
           </svg>
         </div>
         <div class="proj-body">
-          <div class="proj-id">BLD-003 / Learned Locomotion</div>
+          <div class="proj-id">BLD-002 / Learned Locomotion</div>
           <h3 class="proj-title">RL Quadruped — Isaac Lab</h3>
           <p class="proj-desc">Training a quadruped walking policy with PPO in Isaac Lab, exporting it to ONNX and deploying it in Isaac Sim behind a ROS 2 bridge — so a learned gait sits under /cmd_vel and the platform can be handed straight to Nav2.</p>
           <div class="proj-chips">
@@ -1272,43 +1308,6 @@
             <span class="proj-chip">PPO · rsl_rl</span>
             <span class="proj-chip">ONNX</span>
             <span class="proj-chip">ROS 2 Bridge</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- TWO-POST LIFTER -->
-      <article class="proj-card">
-        <div class="proj-thumb">
-          <span class="proj-status">● LIVE HW</span>
-          <svg class="thumb-canvas" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-            <rect width="320" height="180" fill="#0c1627"/>
-            <rect x="70" y="30" width="14" height="130" fill="rgba(255,183,0,0.12)" stroke="#ffb700" stroke-width="1.5"/>
-            <rect x="236" y="30" width="14" height="130" fill="rgba(255,183,0,0.12)" stroke="#ffb700" stroke-width="1.5"/>
-            <g class="a-lift">
-            <line class="a-forkL" x1="84" y1="96" x2="128" y2="96" stroke="#00d2ff" stroke-width="4" stroke-linecap="round"/>
-            <line class="a-forkR" x1="236" y1="96" x2="192" y2="96" stroke="#00d2ff" stroke-width="4" stroke-linecap="round"/>
-            <rect x="120" y="98" width="80" height="14" rx="1" fill="rgba(0,210,255,0.08)" stroke="rgba(0,210,255,0.4)" stroke-width="1"/>
-            <text x="138" y="108" fill="rgba(0,210,255,0.6)" font-family="monospace" font-size="7">PALLET</text>
-            </g>
-            <line x1="160" y1="70" x2="160" y2="50" stroke="#39ff7e" stroke-width="1.5"/><polygon points="155,52 165,52 160,44" fill="#39ff7e"/>
-            <circle class="a-lampR" cx="40" cy="50" r="5" fill="#ff4060" opacity="0.8"/><circle class="a-lampY" cx="40" cy="64" r="5" fill="#ffb700" opacity="0.5"/><circle class="a-lampG" cx="40" cy="78" r="5" fill="#39ff7e" opacity="0.9"/>
-            <text x="262" y="58" fill="rgba(0,210,255,0.6)" font-family="monospace" font-size="7">WiFi</text>
-            <path d="M262 66 q12 -10 24 0 M266 72 q8 -6 16 0" fill="none" stroke="rgba(0,210,255,0.5)" stroke-width="1"/>
-            <text x="10" y="16" fill="rgba(255,183,0,0.6)" font-family="monospace" font-size="9">HYDRAULIC LIFT · ESP32 + MEGA · PYTHON</text>
-          </svg>
-        </div>
-        <div class="proj-body">
-          <div class="proj-id">BLD-004 / Machine Control</div>
-          <h3 class="proj-title">Two-Post Hydraulic Lifter</h3>
-          <p class="proj-desc">Control system for a hydraulic two-post pallet lifter with four motorised forks that close in from both sides. ESP32 Wi-Fi gateway talking to an Arduino Mega for relay hydraulics, motor drivers, limit-switch interlocks and status lamps — operated from a Python desktop app.</p>
-          <div class="proj-chips">
-            <span class="proj-chip">ESP32</span>
-            <span class="proj-chip">Arduino Mega</span>
-            <span class="proj-chip">Interlocks</span>
-            <span class="proj-chip">Python App</span>
-          </div>
-          <div class="proj-links">
-            <a class="proj-link src" href="https://github.com/akshaykangude/two-post-lifter" target="_blank">GitHub</a>
           </div>
         </div>
       </article>
@@ -1335,7 +1334,7 @@
           </svg>
         </div>
         <div class="proj-body">
-          <div class="proj-id">BLD-005 / Animatronics</div>
+          <div class="proj-id">BLD-003 / Animatronics</div>
           <h3 class="proj-title">Animatronic Eye Mechanism</h3>
           <p class="proj-desc">3D-printed build of an open-source animatronic eye mechanism (EyeMech ε3.2) — six MG90S servos on a PCA9685 driver for gaze, lids and blink, with Wi-Fi control and a Python simulator to preview expressions before they hit the hardware.</p>
           <div class="proj-chips">
